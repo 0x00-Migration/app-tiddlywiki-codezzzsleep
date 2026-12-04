@@ -1,5 +1,5 @@
 {
-  "name": "my-app",
+  "name": "tiddlywiki-for-dopame",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,7 +8,11 @@
     "check": "acdev check"
   },
   "devDependencies": {
-    "@acde/api": "file:./.acde-sdk"
+    "@acde/api": "file:./.acde-sdk",
+    "tiddlywiki": "5.4.1"
   },
-  "packageManager": "bun@1.4.5"
+  "packageManager": "bun@1.4.5",
+  "patchedDependencies": {
+    "tiddlywiki@5.4.1": "patches/tiddlywiki@5.4.1.patch"
+  }
 }

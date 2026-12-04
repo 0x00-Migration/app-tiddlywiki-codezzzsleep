@@ -1,0 +1,8 @@
+PASS window B finished boot
+PASS window B fetched the entry from the server
+PASS associated tag popup
+PASS real guest file-manager drag delivered a PNG to TiddlyWiki
+PASS separate PNG and metadata on disk
+PASS decoded PNG after full reopen
+PASS knowledge-base setting survives complete close and reopen
+PASS TiddlyWiki f60dce2b: server state, .tid CRUD, tag and search, second-window sync, separate image and reopen

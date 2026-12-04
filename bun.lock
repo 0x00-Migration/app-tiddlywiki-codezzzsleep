@@ -6,10 +6,16 @@
       "name": "my-app",
       "devDependencies": {
         "@acde/api": "file:./.acde-sdk",
+        "tiddlywiki": "5.4.1",
       },
     },
   },
+  "patchedDependencies": {
+    "tiddlywiki@5.4.1": "patches/tiddlywiki@5.4.1.patch",
+  },
   "packages": {
     "@acde/api": ["@acde/api@file:.acde-sdk", {}],
+
+    "tiddlywiki": ["tiddlywiki@5.4.1", "", { "bin": { "tiddlywiki": "tiddlywiki.js" } }, "sha512-5Pnk7j8cUMoQHD0CarOWd4ixITURsN4DJxLfg8AGYSMiQoOHH6bp8JDCAgSdvZHRCQmvXtbm5FRxBFBT6WG24A=="],
   }
 }

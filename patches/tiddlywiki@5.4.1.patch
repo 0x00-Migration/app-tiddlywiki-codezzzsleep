@@ -1,0 +1,358 @@
+diff --git a/core/modules/editor/engines/simple.js b/core/modules/editor/engines/simple.js
+index 2623f874925ee112b2b532530ae9b70abd79646b..0a769fd42dc61cb855089048ceb6bdeebb14ef19 100644
+--- a/core/modules/editor/engines/simple.js
++++ b/core/modules/editor/engines/simple.js
+@@ -159,13 +159,34 @@ SimpleEngine.prototype.handleFocusEvent = function(event) {
+ Create a blank structure representing a text operation
+ */
+ SimpleEngine.prototype.createTextOperation = function() {
+-	return null;
++	var node = this.domNode;
++	if(typeof node.selectionStart !== "number" || typeof node.selectionEnd !== "number") {
++		return null;
++	}
++	return {
++		text: node.value,
++		selStart: node.selectionStart,
++		selEnd: node.selectionEnd,
++		selection: node.value.substring(node.selectionStart,node.selectionEnd),
++		cutStart: null,
++		cutEnd: null,
++		replacement: null,
++		newSelStart: null,
++		newSelEnd: null
++	};
+ };
+ 
+ /*
+ Execute a text operation
+ */
+ SimpleEngine.prototype.executeTextOperation = function(operation) {
++	var node = this.domNode;
++	if(operation.replacement !== null) {
++		node.setRangeText(operation.replacement,operation.cutStart,operation.cutEnd);
++		node.setSelectionRange(operation.newSelStart,operation.newSelEnd);
++	}
++	node.focus();
++	return node.value;
+ };
+ 
+ exports.SimpleEngine = SimpleEngine;
+diff --git a/core/modules/syncer.js b/core/modules/syncer.js
+index 14c0fe05d76d36919e35a36a6ac582ba100bcdc7..d1395be0b75385677df3c67eee46af3ef92603b4 100644
+--- a/core/modules/syncer.js
++++ b/core/modules/syncer.js
+@@ -600,13 +600,14 @@ LoadTiddlerTask.prototype.toString = function() {
+ LoadTiddlerTask.prototype.run = function(callback) {
+ 	var self = this;
+ 	this.syncer.logger.log("Dispatching 'load' task:",this.title);
++	var localChangeCount = this.syncer.wiki.getChangeCount(this.title);
+ 	this.syncer.syncadaptor.loadTiddler(this.title,function(err,tiddlerFields) {
+ 		// If there's an error, exit without changing any internal state
+ 		if(err) {
+ 			return callback(err);
+ 		}
+ 		// Update the info stored about this tiddler
+-		if(tiddlerFields) {
++		if(tiddlerFields && self.syncer.wiki.getChangeCount(self.title) === localChangeCount) {
+ 			self.syncer.storeTiddler(tiddlerFields);
+ 		}
+ 		// Invoke the callback
+@@ -674,6 +675,8 @@ SyncFromServerTask.prototype.run = function(callback) {
+ 				}
+ 				// Ignore the incoming tiddler if it's the same as the revision we've already got
+ 				if(currRevision !== incomingRevision) {
++					// A slow OS request must not replace edits made while polling.
++					if(tiddlerInfo && self.syncer.wiki.getChangeCount(tiddlerFields.title) > tiddlerInfo.changeCount) continue;
+ 					// Only load the skinny version if we don't already have a fat version of the tiddler
+ 					if(!tiddler || tiddler.fields.text === undefined) {
+ 						self.syncer.storeTiddler(tiddlerFields);
+@@ -685,6 +688,8 @@ SyncFromServerTask.prototype.run = function(callback) {
+ 			// Delete any tiddlers that were previously reported but missing this time
+ 			$tw.utils.each(previousTitles,function(title) {
+ 				if(syncSystemFromServer || !self.syncer.wiki.isSystemTiddler(title)) {
++					var localInfo = self.syncer.tiddlerInfo[title];
++					if(localInfo && self.syncer.wiki.getChangeCount(title) > localInfo.changeCount) return;
+ 					delete self.syncer.tiddlerInfo[title];
+ 					self.syncer.logger.log("Deleting tiddler missing from server:",title);
+ 					self.syncer.wiki.deleteTiddler(title);
+diff --git a/core/modules/widgets/edit-text.js b/core/modules/widgets/edit-text.js
+index 28dc5f79c71f7abfc9d644c3a81a567f9f272eb2..7ddc7d95629a4d108d2515b0758e954eb45e8013 100644
+--- a/core/modules/widgets/edit-text.js
++++ b/core/modules/widgets/edit-text.js
+@@ -10,7 +10,6 @@ Edit-text widget
+ "use strict";
+ 
+ var editTextWidgetFactory = require("$:/core/modules/editor/factory.js").editTextWidgetFactory,
+-	FramedEngine = require("$:/core/modules/editor/engines/framed.js").FramedEngine,
+ 	SimpleEngine = require("$:/core/modules/editor/engines/simple.js").SimpleEngine;
+ 
+-exports["edit-text"] = editTextWidgetFactory(FramedEngine,SimpleEngine);
++exports["edit-text"] = editTextWidgetFactory(SimpleEngine,SimpleEngine);
+diff --git a/core/modules/widgets/navigator.js b/core/modules/widgets/navigator.js
+index da06a531fc6c6036630fb6cdadd63580ad9a1c18..b7f9d3432286cb30a04c09adab7e645a17506c85 100644
+--- a/core/modules/widgets/navigator.js
++++ b/core/modules/widgets/navigator.js
+@@ -217,31 +217,54 @@ NavigatorWidget.prototype.handleEditTiddlerEvent = function(event) {
+ 
+ // Delete a tiddler
+ NavigatorWidget.prototype.handleDeleteTiddlerEvent = function(event) {
+-	// Get the tiddler we're deleting
+-	var title = event.param || event.tiddlerTitle,
++	var self = this,
++		title = event.param || event.tiddlerTitle,
+ 		tiddler = this.wiki.getTiddler(title),
+-		storyList = this.getStoryList(),
+-		originalTitle = tiddler ? tiddler.fields["draft.of"] : "",
+-		originalTiddler = originalTitle ? this.wiki.getTiddler(originalTitle) : undefined,
+-		confirmationTitle,
++		originalTitle = tiddler && tiddler.fields["draft.of"],
+ 		win = event.event && event.event.view ? event.event.view : window;
+-	// Check if the tiddler we're deleting is in draft mode
+-	if(originalTitle) {
+-		// If so, we'll prompt for confirmation referencing the original tiddler
+-		confirmationTitle = originalTitle;
+-	} else {
+-		// If not a draft, then prompt for confirmation referencing the specified tiddler
+-		confirmationTitle = title;
+-	}
+-	// Seek confirmation
+-	if(((originalTitle && this.wiki.getTiddler(originalTitle)) || (tiddler && ((tiddler.fields.text || "") !== ""))) && !win.confirm($tw.language.getString(
+-		"ConfirmDeleteTiddler",
+-		{variables:
+-					{title: confirmationTitle}
++	if((originalTitle && this.wiki.getTiddler(originalTitle)) || (tiddler && ((tiddler.fields.text || "") !== ""))) {
++		var doc = win.document;
++		if(doc.querySelector("dialog[data-dopame-delete]")) {
++			return false;
+ 		}
+-	))) {
+-		return false;
++		var dialog = doc.createElement("dialog"),
++			message = doc.createElement("p"),
++			cancel = doc.createElement("button"),
++			remove = doc.createElement("button");
++		dialog.setAttribute("data-dopame-delete","");
++		dialog.setAttribute("aria-label","Delete tiddler");
++		dialog.style.cssText = "position:fixed;inset:0;margin:auto;max-width:min(90vw,28rem);box-sizing:border-box;padding:1.25rem;border:1px solid GrayText;border-radius:.5rem;color:CanvasText;background:Canvas;";
++		message.textContent = $tw.language.getString("ConfirmDeleteTiddler",{variables:{title: originalTitle || title}});
++		cancel.type = "button";
++		cancel.value = "cancel";
++		cancel.addEventListener("click",function() {dialog.close("cancel");});
++		cancel.textContent = $tw.language.getString("Buttons/Cancel/Caption");
++		cancel.autofocus = true;
++		remove.type = "button";
++		remove.value = "delete";
++		remove.addEventListener("click",function() {dialog.close("delete");});
++		remove.textContent = $tw.language.getString("Buttons/Delete/Caption");
++		remove.style.marginInlineStart = ".5rem";
++		dialog.append(message,cancel,remove);
++		doc.body.append(dialog);
++		dialog.addEventListener("close",function() {
++			dialog.remove();
++			if(dialog.returnValue === "delete") {
++				self.deleteTiddlerAndUpdateStory(title);
++			}
++		},{once: true});
++		dialog.showModal();
++	} else {
++		this.deleteTiddlerAndUpdateStory(title);
+ 	}
++	return false;
++};
++
++NavigatorWidget.prototype.deleteTiddlerAndUpdateStory = function(title) {
++	var tiddler = this.wiki.getTiddler(title),
++		storyList = this.getStoryList(),
++		originalTitle = tiddler ? tiddler.fields["draft.of"] : "",
++		originalTiddler = originalTitle ? this.wiki.getTiddler(originalTitle) : undefined;
+ 	// Delete the original tiddler
+ 	if(originalTitle) {
+ 		if(originalTiddler) {
+@@ -363,40 +386,44 @@ NavigatorWidget.prototype.handleSaveTiddlerEvent = function(event) {
+ 
+ // Take a tiddler out of edit mode without saving the changes
+ NavigatorWidget.prototype.handleCancelTiddlerEvent = function(event) {
+-	event = $tw.hooks.invokeHook("th-cancelling-tiddler", event);
+-	var win = event.event && event.event.view ? event.event.view : window;
+-	// Flip the specified tiddler from draft back to the original
+-	var draftTitle = event.param || event.tiddlerTitle,
+-		draftTiddler = this.wiki.getTiddler(draftTitle),
+-		originalTitle = draftTiddler && draftTiddler.fields["draft.of"];
+-	if(draftTiddler && originalTitle) {
+-		// Ask for confirmation if the tiddler text has changed
+-		var isConfirmed = true,
+-			originalTiddler = this.wiki.getTiddler(originalTitle),
+-			storyList = this.getStoryList();
+-		if(this.wiki.isDraftModified(draftTitle)) {
+-			isConfirmed = win.confirm($tw.language.getString(
+-				"ConfirmCancelTiddler",
+-				{variables:
+-					{title: draftTitle}
+-				}
+-			));
+-		}
+-		// Remove the draft tiddler
+-		if(isConfirmed) {
+-			this.wiki.deleteTiddler(draftTitle);
+-			if(!event.paramObject || event.paramObject.suppressNavigation !== "yes") {
+-				if(originalTiddler) {
+-					this.replaceFirstTitleInStory(storyList,draftTitle,originalTitle);
+-					this.addToHistory(originalTitle,event.navigateFromClientRect);
+-				} else {
+-					this.removeTitleFromStory(storyList,draftTitle);
+-				}
+-				this.saveStoryList(storyList);
+-			}
+-		}
+-	}
+-	return false;
++ event = $tw.hooks.invokeHook("th-cancelling-tiddler",event);
++ var self = this, win = event.event && event.event.view ? event.event.view : window,
++  draftTitle = event.param || event.tiddlerTitle,
++  draftTiddler = this.wiki.getTiddler(draftTitle),
++  originalTitle = draftTiddler && draftTiddler.fields["draft.of"];
++ function discard() {
++  var originalTiddler = self.wiki.getTiddler(originalTitle), storyList = self.getStoryList();
++  self.wiki.deleteTiddler(draftTitle);
++  if(!event.paramObject || event.paramObject.suppressNavigation !== "yes") {
++   if(originalTiddler) {
++    self.replaceFirstTitleInStory(storyList,draftTitle,originalTitle);
++    self.addToHistory(originalTitle,event.navigateFromClientRect);
++   } else self.removeTitleFromStory(storyList,draftTitle);
++   self.saveStoryList(storyList);
++  }
++ }
++ if(draftTiddler && originalTitle) {
++  if(!this.wiki.isDraftModified(draftTitle)) {discard();return false;}
++  var doc = win.document;
++  if(doc.querySelector("dialog[data-dopame-cancel]")) return false;
++  var dialog = doc.createElement("dialog"), message = doc.createElement("p"),
++   keep = doc.createElement("button"), remove = doc.createElement("button");
++  dialog.setAttribute("data-dopame-cancel","");
++  dialog.setAttribute("aria-label","Discard changes");
++  dialog.style.cssText = "position:fixed;inset:0;margin:auto;max-width:min(90vw,28rem);padding:1.25rem;border:1px solid GrayText;border-radius:.5rem;color:CanvasText;background:Canvas;";
++  message.textContent = $tw.language.getString("ConfirmCancelTiddler",{variables:{title:draftTitle}});
++  keep.type = remove.type = "button";
++  keep.textContent = "Keep editing";
++  keep.autofocus = true;
++  remove.textContent = "Discard changes";
++  remove.style.marginInlineStart = ".5rem";
++  keep.addEventListener("click",function(){dialog.close("keep");});
++  remove.addEventListener("click",function(){dialog.close("discard");});
++  dialog.append(message,keep,remove);doc.body.append(dialog);
++  dialog.addEventListener("close",function(){dialog.remove();if(dialog.returnValue === "discard") discard();},{once:true});
++  dialog.showModal();
++ }
++ return false;
+ };
+ 
+ // Create a new draft tiddler
+diff --git a/core-server/server/routes/delete-tiddler.js b/core-server/server/routes/delete-tiddler.js
+index 17db39848d9532f508de433e28ae7fd717bfca16..24869024af5fd393eba8d1f674ecdd034bf10546 100644
+--- a/core-server/server/routes/delete-tiddler.js
++++ b/core-server/server/routes/delete-tiddler.js
+@@ -18,9 +18,15 @@ exports.info = {
+ 
+ exports.handler = function(request,response,state) {
+ 	var title = $tw.utils.decodeURIComponentSafe(state.params[0]);
+-	state.wiki.deleteTiddler(title);
+-	response.writeHead(204, "OK", {
+-		"Content-Type": "text/plain"
+-	});
+-	response.end();
++	$tw.syncadaptor.deleteTiddler(title,function(err) {
++		if(err) {
++			response.writeHead(500,{"Content-Type":"text/plain"});
++			response.end("The tiddler could not be deleted. Please retry.");
++			return;
++		}
++		delete $tw.syncer.tiddlerInfo[title];
++		state.wiki.deleteTiddler(title);
++		response.writeHead(204,"OK",{"Content-Type":"text/plain"});
++		response.end();
++	},{});
+ };
+diff --git a/core-server/server/routes/get-tiddler.js b/core-server/server/routes/get-tiddler.js
+index b5c4e11a060f86529666ac3ea3697abb468a0165..49139c733b8a80599a144c9567484429318b2859 100644
+--- a/core-server/server/routes/get-tiddler.js
++++ b/core-server/server/routes/get-tiddler.js
+@@ -33,7 +33,7 @@ exports.handler = function(request,response,state) {
+ 				tiddlerFields.fields[name] = value;
+ 			}
+ 		});
+-		tiddlerFields.revision = state.wiki.getChangeCount(title);
++		tiddlerFields.revision = $tw.utils.dopameTiddlerRevision(title);
+ 		tiddlerFields.bag = "default";
+ 		tiddlerFields.type = tiddlerFields.type || "text/vnd.tiddlywiki";
+ 		state.sendResponse(200,{"Content-Type": "application/json"},JSON.stringify(tiddlerFields),"utf8");
+diff --git a/core-server/server/routes/get-tiddlers-json.js b/core-server/server/routes/get-tiddlers-json.js
+index 8c78dad9f4274b0a1cd833a62fb00c701ab833f8..aef12251bb3a95288d0f493b9f54817e9f662cad 100644
+--- a/core-server/server/routes/get-tiddlers-json.js
++++ b/core-server/server/routes/get-tiddlers-json.js
+@@ -38,7 +38,7 @@ exports.handler = function(request,response,state) {
+ 		var tiddler = state.wiki.getTiddler(title);
+ 		if(tiddler) {
+ 			var tiddlerFields = tiddler.getFieldStrings({exclude: excludeFields});
+-			tiddlerFields.revision = state.wiki.getChangeCount(title);
++			tiddlerFields.revision = $tw.utils.dopameTiddlerRevision(title);
+ 			tiddlerFields.type = tiddlerFields.type || "text/vnd.tiddlywiki";
+ 			tiddlers.push(tiddlerFields);
+ 		}
+diff --git a/core-server/server/routes/put-tiddler.js b/core-server/server/routes/put-tiddler.js
+index def319bc6971c28bb541ebe1e30efd6327ebc512..86178d8ad6201374282705f0ba32e1a8782b64ea 100644
+--- a/core-server/server/routes/put-tiddler.js
++++ b/core-server/server/routes/put-tiddler.js
+@@ -40,11 +40,19 @@ exports.handler = function(request,response,state) {
+ 		}
+ 		delete fields._is_skinny;
+ 	}
+-	state.wiki.addTiddler(new $tw.Tiddler(fields,{title: title}));
+-	var changeCount = state.wiki.getChangeCount(title).toString();
+-	response.writeHead(204, "OK",{
+-		Etag: "\"default/" + encodeURIComponent(title) + "/" + changeCount + ":\"",
+-		"Content-Type": "text/plain"
+-	});
+-	response.end();
++	fields.title = title;
++	$tw.syncadaptor.saveTiddler(new $tw.Tiddler(fields),function(err) {
++		if(err) {
++			response.writeHead(507,"Storage error",{"Content-Type":"text/plain"});
++			response.end("The tiddler could not be saved. Please free storage and retry.");
++			return;
++		}
++		$tw.syncer.storeTiddler(fields);
++		var revision = $tw.utils.dopameTiddlerRevision(title);
++		response.writeHead(204,"OK",{
++			Etag: "\"default/" + encodeURIComponent(title) + "/" + revision + ":\"",
++			"Content-Type":"text/plain"
++		});
++		response.end();
++	},{tiddlerInfo:$tw.syncer.tiddlerInfo[title] || {}});
+ };
+diff --git a/plugins/tiddlywiki/filesystem/filesystemadaptor.js b/plugins/tiddlywiki/filesystem/filesystemadaptor.js
+index 76f6fa721532f564c37c51eb66510a41b13cca3e..95353e6de4d6921391ad4d41a0c315672ecf6c24 100644
+--- a/plugins/tiddlywiki/filesystem/filesystemadaptor.js
++++ b/plugins/tiddlywiki/filesystem/filesystemadaptor.js
+@@ -135,7 +135,7 @@ FileSystemAdaptor.prototype.deleteTiddler = function(title,callback,options) {
+ 				if((err.code == "EPERM" || err.code == "EACCES") && err.syscall == "unlink") {
+ 					// Error deleting the file on disk, should fail gracefully
+ 					$tw.syncer.displayError("Server desynchronized. Error deleting file for deleted tiddler \"" + title + "\"",err);
+-					return callback(null,fileInfo);
++					return callback(err,fileInfo);
+ 				} else {
+ 					return callback(err);
+ 				}
+diff --git a/plugins/tiddlywiki/tiddlyweb/tiddlywebadaptor.js b/plugins/tiddlywiki/tiddlyweb/tiddlywebadaptor.js
+--- a/plugins/tiddlywiki/tiddlyweb/tiddlywebadaptor.js
++++ b/plugins/tiddlywiki/tiddlyweb/tiddlywebadaptor.js
+@@ -243,6 +243,9 @@
+ 	$tw.utils.httpRequest({
+ 		url: this.host + "recipes/" + encodeURIComponent(this.recipe) + "/tiddlers/" + encodeURIComponent(title),
+ 		callback: function(err,data,request) {
++			if(request && request.status === 404) {
++				return callback(null,null);
++			}
+ 			if(err) {
+ 				return callback(err);
+ 			}

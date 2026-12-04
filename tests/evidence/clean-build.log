@@ -1,0 +1,11 @@
+bun install v1.4.5 (a7733435c)
+Resolving dependencies
+Resolved, downloaded and extracted [1]
+
++ @acde/api@.acde-sdk
++ tiddlywiki@5.4.1
+
+2 packages installed [240.00ms]
+ok: tiddlywiki-for-dopame, app (acde.config.jsonc)
+ok: linux (session, desktop, standalone): every required capability is there
+acdev: built app tiddlywiki into .acde (498 ms)

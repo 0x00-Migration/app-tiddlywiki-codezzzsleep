@@ -1,2 +1,4 @@
 node_modules/
 .acde/
+__pycache__/
+*.py[cod]
