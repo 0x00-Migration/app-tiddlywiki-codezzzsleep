@@ -1,6 +1,6 @@
 # 验证记录
 
-2026-12-05（北京时间）。使用 acdev 1.2.3、Bun 1.4.5 和发布镜像派生的 Dopame 开发虚拟机。虚拟机采用 QEMU TCG 软件模拟；此记录是本地实测，正式验收由主办方另行执行。
+2026-12-05（北京时间）。本机使用 acdev 1.2.3 和 Bun 1.4.5，完整系统使用发布镜像派生的 Dopame 开发虚拟机。虚拟机采用 QEMU TCG 软件模拟，本轮实际后端使用系统内置 Bun 1.4.4；此记录是本地实测，正式验收由主办方另行执行。
 
 ## 本轮存储补测
 
@@ -18,6 +18,7 @@
 | 开发运行时编辑、慢同步输入、搜索、标签、删除、图片 | 1 项测试通过。[日志](evidence/deep-development-ui.log) |
 | 构建最终安装包 | 通过。[日志](evidence/deep-build.log) |
 | 完整系统中两个沙箱后端的文件锁及实际运行代码 | 相同设备号和 inode，相同代码 SHA-256；私有 socket 返回 200。[证明 JSON](evidence/deep-sandbox-proof.json) |
+| 实际沙箱后端的 Bun 版本 | 从运行进程的可执行文件读取，确认为 1.4.4；安装包由本机 1.4.5 构建。[版本证明](evidence/deep-runtime-proof.json) |
 | 沙箱中创建、改写、读回并删除已有图片 | 创建、更新和删除均为 204，PNG 字节逐一核对一致。[证明 JSON](evidence/deep-sandbox-proof.json) |
 | 当前安装包的完整桌面流程 | 双窗口同步、真实 PNG 拖入、已有图片标签变更、完全关闭重开、设置保留及删除落盘均通过。[日志](evidence/deep-desktop.log)、[截图](evidence/deep-desktop.png)、[磁盘摘要](evidence/deep-disk-proof.json) |
 

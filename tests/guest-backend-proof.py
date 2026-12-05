@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import socket
+import subprocess
 import time
 from urllib.parse import quote
 from uuid import uuid4
@@ -90,6 +91,7 @@ def run(writes):
                     pass
             report = {'pid': int(directory.name),
                 'data_directory': environment.get(b'ACDE_APP_DATA', b'').decode(),
+                'runtime_bun_version': subprocess.check_output([str(directory / 'exe'), '--version'], text=True).strip(),
                 'server_sha256': hashlib.sha256((root / servers[0].lstrip('/')).read_bytes()).hexdigest(),
                 'locks': locks}
             for route in ('/status', '/'):

@@ -1,0 +1,25 @@
+[
+  {
+    "pid": 14139,
+    "data_directory": "/home/tester/.local/share/acde/apps/tiddlywiki",
+    "runtime_bun_version": "1.4.4",
+    "server_sha256": "f99114be90663c8630cf4dbf461891d0f35dbe263556be1a436d19f5e9f25386",
+    "locks": [
+      {
+        "path": "/home/tester/.local/share/acde/storage/app-tiddlywiki/tiddlywiki-backend/wiki/.dopame.lock",
+        "device": 65026,
+        "inode": 120462
+      }
+    ],
+    "/status": {
+      "status": 200,
+      "bytes": 136,
+      "seconds": 0.157
+    },
+    "/": {
+      "status": 200,
+      "bytes": 2801056,
+      "seconds": 2.734
+    }
+  }
+]
