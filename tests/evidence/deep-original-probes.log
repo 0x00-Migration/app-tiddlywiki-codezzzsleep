@@ -1,0 +1,4 @@
+{"scenario": "packed-json", "directory": "/tmp/star-hunter-deep-20261205/packed-json-25jmv5wm", "pass": false, "sibling_status_after_restart": 404}
+{"scenario": "disk-title-rename", "directory": "/tmp/star-hunter-deep-20261205/disk-title-rename-nllzqg68", "pass": false, "old_title_status": 200}
+{"scenario": "failed-scan", "directory": "/tmp/star-hunter-deep-20261205/failed-scan-oqihqh0d", "pass": true, "initial": 200, "recovered": 200, "after_delete": 404}
+{"scenario": "edge-titles", "directory": "/tmp/star-hunter-deep-20261205/edge-titles-rvqmc6_o", "pass": true, "accepted": 11, "lost_or_changed_after_restart": []}

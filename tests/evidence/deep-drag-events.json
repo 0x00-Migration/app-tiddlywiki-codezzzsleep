@@ -1,0 +1,109 @@
+{
+  "tiddlywiki#1": [
+    {
+      "files": 0,
+      "tag": "H2",
+      "type": "dragenter",
+      "types": [
+        "text/uri-list",
+        "text/plain",
+        "application/x-dopame-files",
+        "Files"
+      ],
+      "x": 178.06640625,
+      "y": 302.46484375
+    },
+    {
+      "files": 0,
+      "tag": "DIV",
+      "type": "dragenter",
+      "types": [
+        "text/uri-list",
+        "text/plain",
+        "application/x-dopame-files",
+        "Files"
+      ],
+      "x": 374.05078125,
+      "y": 334.765625
+    },
+    {
+      "files": 0,
+      "tag": "DIV",
+      "type": "dragenter",
+      "types": [
+        "text/uri-list",
+        "text/plain",
+        "application/x-dopame-files",
+        "Files"
+      ],
+      "x": 491.59375,
+      "y": 354.125
+    },
+    {
+      "files": 1,
+      "tag": "DIV",
+      "type": "drop",
+      "types": [
+        "text/uri-list",
+        "text/plain",
+        "application/x-dopame-files",
+        "Files"
+      ],
+      "x": 530.8125,
+      "y": 360.59375
+    }
+  ],
+  "files#1": [
+    {
+      "tag": "IMG",
+      "type": "mousedown",
+      "types": [],
+      "x": 31.015625,
+      "y": 239.140625
+    },
+    {
+      "files": 0,
+      "tag": "BUTTON",
+      "type": "dragstart",
+      "types": [],
+      "x": 31.015625,
+      "y": 239.140625
+    },
+    {
+      "files": 0,
+      "tag": "BUTTON",
+      "type": "dragenter",
+      "types": [
+        "text/uri-list",
+        "text/plain",
+        "application/x-dopame-files"
+      ],
+      "x": 305.359375,
+      "y": 284.33203125
+    },
+    {
+      "files": 0,
+      "tag": "HTML",
+      "type": "dragenter",
+      "types": [
+        "text/uri-list",
+        "text/plain",
+        "application/x-dopame-files"
+      ],
+      "x": 658.06640625,
+      "y": 342.46484375
+    },
+    {
+      "files": 0,
+      "tag": "BUTTON",
+      "type": "dragend",
+      "types": [
+        "text/uri-list",
+        "text/plain",
+        "application/x-dopame-files"
+      ],
+      "x": 0,
+      "y": 0
+    }
+  ]
+}

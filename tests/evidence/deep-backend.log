@@ -1,0 +1,10 @@
+PASS existing wiki filenames remain editable in place
+PASS imported filenames owned by another title are preserved
+PASS 63 concurrent creates, cross-process reads, Unicode and colliding filenames
+PASS long Unicode titles survive without filesystem filename limits
+PASS 24 simultaneous colliding-title writes survive a fresh backend restart
+PASS 60 concurrent create/delete cycles and 131 reads without spurious storage errors
+PASS edits change revisions, deletions propagate, PNG and metadata are separate files
+PASS six SIGKILL/restart cycles retain every acknowledged entry and byte-exact PNG
+PASS ENOSPC during image metadata staging preserves the old PNG and metadata
+PASS real ENOSPC returns 507, preserves old content, resumes after space is freed

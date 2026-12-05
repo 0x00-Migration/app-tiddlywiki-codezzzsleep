@@ -1,0 +1,74 @@
+tiddly-desktop-startup-timeout.log
+Traceback (most recent call last):
+  File "/root/app-tiddlywiki-codezzzsleep/tests/guest.py", line 311, in <module>
+    verify_wiki(args.tiddlers_dir.rstrip("/"), qmp_socket if args.native_drag else None)
+  File "/root/app-tiddlywiki-codezzzsleep/tests/guest.py", line 220, in verify_wiki
+    assert_page(web, f'{clean} && !!document.querySelector(\'button[aria-label="Server status"]\')', "ready server wiki")
+  File "/root/app-tiddlywiki-codezzzsleep/tests/guest.py", line 46, in assert_page
+    eventually(lambda: evaluate(web, source), condition, timeout)
+  File "/root/app-tiddlywiki-codezzzsleep/tests/guest.py", line 42, in eventually
+    raise RuntimeError(f"Timed out waiting for {condition}; last error: {last}")
+RuntimeError: Timed out waiting for ready server wiki; last error: acdev eval tiddlywiki#1 - --session vm: acdev: timed out: acdev runtime did not answer "eval" within 30 s
+
+
+tiddly-desktop-startup-timeout-round2.log
+Traceback (most recent call last):
+  File "/root/app-tiddlywiki-codezzzsleep/tests/guest.py", line 311, in <module>
+    verify_wiki(args.tiddlers_dir.rstrip("/"), qmp_socket if args.native_drag else None)
+  File "/root/app-tiddlywiki-codezzzsleep/tests/guest.py", line 220, in verify_wiki
+    assert_page(web, f'{clean} && !!document.querySelector(\'button[aria-label="Server status"]\')', "ready server wiki")
+  File "/root/app-tiddlywiki-codezzzsleep/tests/guest.py", line 46, in assert_page
+    eventually(lambda: evaluate(web, source), condition, timeout)
+  File "/root/app-tiddlywiki-codezzzsleep/tests/guest.py", line 42, in eventually
+    raise RuntimeError(f"Timed out waiting for {condition}; last error: {last}")
+RuntimeError: Timed out waiting for ready server wiki; last error: acdev eval tiddlywiki#1 - --session vm: acdev: timed out: acdev runtime did not answer "eval" within 30 s
+
+
+tiddly-desktop-open-action-timeout.log
+Traceback (most recent call last):
+  File "/root/app-tiddlywiki-codezzzsleep/tests/guest.py", line 313, in <module>
+    verify_wiki(args.tiddlers_dir.rstrip("/"), qmp_socket if args.native_drag else None)
+  File "/root/app-tiddlywiki-codezzzsleep/tests/guest.py", line 220, in verify_wiki
+    web = open_app(app_id)
+          ^^^^^^^^^^^^^^^^
+  File "/root/app-tiddlywiki-codezzzsleep/tests/guest.py", line 51, in open_app
+    evaluate("desktop", f'import("acde:apps").then(async ({{apps}}) => {{ await apps.open({json.dumps(app_id)}); return true; }})')
+  File "/root/app-tiddlywiki-codezzzsleep/tests/guest.py", line 24, in evaluate
+    return json.loads(command("eval", window, "-", "--session", "vm", stdin=source))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/app-tiddlywiki-codezzzsleep/tests/guest.py", line 19, in command
+    raise RuntimeError(f"acdev {' '.join(arguments)}: {completed.stderr.strip()}")
+RuntimeError: acdev eval desktop - --session vm: acdev: timed out: acdev runtime did not answer "eval" within 30 s
+
+
+tiddly-desktop-provisional-page.log
+PASS first window server ready after 77.5s
+Traceback (most recent call last):
+  File "/root/app-tiddlywiki-codezzzsleep/tests/guest.py", line 313, in <module>
+    verify_wiki(args.tiddlers_dir.rstrip("/"), qmp_socket if args.native_drag else None)
+  File "/root/app-tiddlywiki-codezzzsleep/tests/guest.py", line 228, in verify_wiki
+    assert_page(second, clean, "window B finished boot")
+  File "/root/app-tiddlywiki-codezzzsleep/tests/guest.py", line 46, in assert_page
+    eventually(lambda: evaluate(web, source), condition, timeout)
+  File "/root/app-tiddlywiki-codezzzsleep/tests/guest.py", line 42, in eventually
+    raise RuntimeError(f"Timed out waiting for {condition}; last error: {last}")
+RuntimeError: Timed out waiting for window B finished boot; last error: acdev eval tiddlywiki#7819 - --session vm: acdev: no web tiddlywiki#7819 (webs: tiddlywiki#1; a web name, an app id or desktop)
+
+
+tiddly-desktop-text-selection.log
+PASS first window server ready after 52.5s
+PASS window B finished boot
+PASS window B fetched the entry from the server
+PASS associated tag popup
+Traceback (most recent call last):
+  File "/root/app-tiddlywiki-codezzzsleep/tests/guest.py", line 348, in <module>
+    verify_wiki(args.tiddlers_dir.rstrip("/"), qmp_socket if args.native_drag else None)
+  File "/root/app-tiddlywiki-codezzzsleep/tests/guest.py", line 299, in verify_wiki
+    native_image_drop(web, local, image_name, qmp_socket)
+  File "/root/app-tiddlywiki-codezzzsleep/tests/guest.py", line 236, in native_image_drop
+    assert_page(web, f"($tw.wiki.getTiddlerText('$:/Import') || '').includes({json.dumps(image_name)})", "native PNG drop in the target window")
+  File "/root/app-tiddlywiki-codezzzsleep/tests/guest.py", line 54, in assert_page
+    eventually(lambda: evaluate(web, source), condition, timeout)
+  File "/root/app-tiddlywiki-codezzzsleep/tests/guest.py", line 50, in eventually
+    raise RuntimeError(f"Timed out waiting for {condition}; last error: {last}")
+RuntimeError: Timed out waiting for native PNG drop in the target window; last error: None

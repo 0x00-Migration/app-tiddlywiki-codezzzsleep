@@ -1,0 +1,8 @@
+[
+  {
+    "scenario": "malformed-json",
+    "directory": "/tmp/star-hunter-deep-20261205/malformed-json-baseline-confirmed/malformed-json-io_el1uu",
+    "pass": false,
+    "error": "AssertionError('Malformed storage was reported as HTTP 404 instead of 503')"
+  }
+]

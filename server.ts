@@ -1,8 +1,9 @@
-import { constants } from 'node:fs';
-import { copyFile, mkdir, statfs } from 'node:fs/promises';
+import { existsSync, readFileSync } from 'node:fs';
+import { mkdir, statfs } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { installStorage } from './storage';
+import { openWikiStorage } from './disk-storage';
 
 const temporaryFileSystem = 0x01021994;
 const upstream = join(import.meta.dir, 'node_modules/tiddlywiki');
@@ -29,16 +30,17 @@ async function start() {
   if (!dataDirectory) throw new Error('TiddlyWiki needs the Dopame application data directory.');
   const wiki = await wikiDirectory(dataDirectory);
   await mkdir(join(wiki, 'tiddlers'), { recursive: true });
-  try {
-    await copyFile(join(upstream, 'editions/server', wikiInfo), join(wiki, wikiInfo), constants.COPYFILE_EXCL);
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
-  }
+  const disk = openWikiStorage(wiki);
+  disk.write(() => {
+    if (!existsSync(join(wiki, wikiInfo))) {
+      disk.replace([{ file: join(wiki, wikiInfo), value: readFileSync(join(upstream, 'editions/server', wikiInfo), 'utf8') }]);
+    }
+  });
 
   const require = createRequire(import.meta.url);
   const tiddlyWiki = require(join(upstream, 'boot/boot.js')).TiddlyWiki();
   tiddlyWiki.hooks.addHook('th-server-command-post-start', (server: any, nodeServer: any) => {
-    installStorage(tiddlyWiki, server, nodeServer);
+    installStorage(tiddlyWiki, server, nodeServer, disk);
   });
   tiddlyWiki.hooks.addHook('th-boot-tiddlers-loaded', () => {
     const pollInterval = '$:/config/SyncPollingInterval';
@@ -58,7 +60,7 @@ async function start() {
     });
   });
   tiddlyWiki.boot.argv = [wiki, '--listen', 'host=127.0.0.1', `port=${process.env.PORT ?? '3000'}`];
-  tiddlyWiki.boot.boot();
+  disk.read(() => tiddlyWiki.boot.boot());
 }
 
 void start().catch((error) => {

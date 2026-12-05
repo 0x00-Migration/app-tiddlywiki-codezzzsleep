@@ -1,0 +1,11 @@
+PASS first window server ready after 42.5s
+PASS window B finished boot
+PASS window B fetched the entry from the server
+PASS associated tag popup
+TRACE native drag from (41, 406.75) to (1020, 470), draggable=True
+PASS real guest file-manager drag delivered a PNG to TiddlyWiki
+PASS separate PNG and metadata on disk
+PASS existing PNG and metadata updated through the sandboxed backend
+PASS decoded PNG after full reopen
+PASS knowledge-base setting survives complete close and reopen
+PASS TiddlyWiki 588df9ba: server state, .tid CRUD, tag and search, second-window sync, separate image and reopen

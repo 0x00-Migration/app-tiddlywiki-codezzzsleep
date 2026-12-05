@@ -1,0 +1,80 @@
+[
+  {
+    "scenario": "packed-json",
+    "directory": "/tmp/star-hunter-deep-20261205/regressions-baseline/packed-json-5mctdpvb",
+    "concurrent_saves": 40,
+    "surviving_siblings_after_restart": true,
+    "pass": true
+  },
+  {
+    "scenario": "disk-title-rename",
+    "directory": "/tmp/star-hunter-deep-20261205/regressions-baseline/disk-title-rename-qbxbbbxq",
+    "old_title_removed_in_both_backends": true,
+    "pass": true
+  },
+  {
+    "scenario": "failed-scan",
+    "directory": "/tmp/star-hunter-deep-20261205/regressions-baseline/failed-scan-tmfwjbe3",
+    "failed_scan_status": 503,
+    "recovery_status": 200,
+    "after_delete": 404,
+    "pass": true
+  },
+  {
+    "scenario": "edge-titles",
+    "directory": "/tmp/star-hunter-deep-20261205/regressions-baseline/edge-titles-3xurcxrj",
+    "accepted_and_retained_titles": 11,
+    "pass": true
+  },
+  {
+    "scenario": "image-race",
+    "directory": "/tmp/star-hunter-deep-20261205/regressions-baseline/image-race-s3y2k9s6",
+    "concurrent_image_saves": 120,
+    "consistent_reads": 136,
+    "pass": true
+  },
+  {
+    "scenario": "image-body-crash",
+    "directory": "/tmp/star-hunter-deep-20261205/regressions-baseline/image-body-crash-x7q5s8o3",
+    "pass": false,
+    "error": "AssertionError('Mixed image generation')"
+  },
+  {
+    "scenario": "image-metadata-crash",
+    "directory": "/tmp/star-hunter-deep-20261205/regressions-baseline/image-metadata-crash-kopgik53",
+    "precise_sigkill": true,
+    "restart_status": 200,
+    "interrupted_recovery": false,
+    "pass": true
+  },
+  {
+    "scenario": "image-stage-crash",
+    "directory": "/tmp/star-hunter-deep-20261205/regressions-baseline/image-stage-crash-fr5jbn73",
+    "pass": false,
+    "error": "AssertionError('Crash recovery left transaction or staging files')"
+  },
+  {
+    "scenario": "new-image-crash",
+    "directory": "/tmp/star-hunter-deep-20261205/regressions-baseline/new-image-crash-w81midz1",
+    "pass": false,
+    "error": "AssertionError('Crash recovery left transaction or staging files')"
+  },
+  {
+    "scenario": "image-delete-crash",
+    "directory": "/tmp/star-hunter-deep-20261205/regressions-baseline/image-delete-crash-ryuw9kpq",
+    "pass": false,
+    "error": "TimeoutExpired(['bun', '--preload', '/root/app-tiddlywiki-codezzzsleep/tests/fs-faults.ts', '/root/app-tiddlywiki-codezzzsleep/server.ts'], 10)"
+  },
+  {
+    "scenario": "recovery-crash",
+    "directory": "/tmp/star-hunter-deep-20261205/regressions-baseline/recovery-crash-qdr4z3y8",
+    "pass": false,
+    "error": "TimeoutExpired(['bun', '--preload', '/root/app-tiddlywiki-codezzzsleep/tests/fs-faults.ts', '/root/app-tiddlywiki-codezzzsleep/server.ts'], 10)"
+  },
+  {
+    "scenario": "committed-image-crash",
+    "directory": "/tmp/star-hunter-deep-20261205/regressions-baseline/committed-image-crash-akzojl6f",
+    "pass": false,
+    "error": "TimeoutExpired(['bun', '--preload', '/root/app-tiddlywiki-codezzzsleep/tests/fs-faults.ts', '/root/app-tiddlywiki-codezzzsleep/server.ts'], 10)"
+  }
+]

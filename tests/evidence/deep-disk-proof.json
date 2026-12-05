@@ -1,0 +1,11 @@
+{
+  "marker": "588df9ba",
+  "image_path": "/home/tester/.local/share/acde/storage/app-tiddlywiki/tiddlywiki-backend/wiki/tiddlers/entry-Acceptance-588df9ba_png-0cddfa8808af700c327812bdc6da79032325d4067923e7ee0c16b5e933ba1c19.png",
+  "image_sha256": "5cf559498a0aebce05946cf167495a9cf6cbf1595239b62e3f8e958eb74c599f",
+  "metadata_sha256": "b811924e84813d81c8e02f068f58372333997b96f0829ec6e9f8db7a1d1825fd",
+  "expected_image_sha256": "5cf559498a0aebce05946cf167495a9cf6cbf1595239b62e3f8e958eb74c599f",
+  "updated_tags": [
+    "ImageTag-588df9ba"
+  ],
+  "backend_bundle_sha256": "f99114be90663c8630cf4dbf461891d0f35dbe263556be1a436d19f5e9f25386"
+}

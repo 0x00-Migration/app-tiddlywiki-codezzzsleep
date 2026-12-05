@@ -33,17 +33,28 @@ def stored_image(data, title):
 
 
 class Backend:
-    def __init__(self, data, log):
+    def __init__(self, data, log, *, preload=None, environment=None):
         with socket.socket() as sock:
             sock.bind(('127.0.0.1', 0))
             self.port = sock.getsockname()[1]
         self.log = open(log, 'a')
         self.data = data
-        self.start()
+        self.preload = preload
+        self.environment = environment or {}
+        try:
+            self.start()
+        except BaseException:
+            if hasattr(self, 'process'):
+                self.stop(forced=True)
+            self.log.close()
+            raise
 
     def start(self):
-        self.process = subprocess.Popen(['bun', str(REPO / 'server.ts')],
-            cwd=REPO, env={**os.environ, 'ACDE_APP_DATA': str(self.data), 'PORT': str(self.port)},
+        arguments = ['bun']
+        if self.preload:
+            arguments.extend(['--preload', str(self.preload)])
+        self.process = subprocess.Popen([*arguments, str(REPO / 'server.ts')],
+            cwd=REPO, env={**os.environ, **self.environment, 'ACDE_APP_DATA': str(self.data), 'PORT': str(self.port)},
             stdout=self.log, stderr=self.log, start_new_session=True)
         deadline = time.monotonic() + 15
         while time.monotonic() < deadline:

@@ -1,0 +1,52 @@
+[
+  {
+    "pid": 7555,
+    "data_directory": "/home/tester/.local/share/acde/apps/tiddlywiki",
+    "server_sha256": "f99114be90663c8630cf4dbf461891d0f35dbe263556be1a436d19f5e9f25386",
+    "locks": [
+      {
+        "path": "/home/tester/.local/share/acde/storage/app-tiddlywiki/tiddlywiki-backend/wiki/.dopame.lock",
+        "device": 65026,
+        "inode": 120462
+      }
+    ],
+    "/status": {
+      "status": 200,
+      "bytes": 136,
+      "seconds": 0.067
+    },
+    "/": {
+      "status": 200,
+      "bytes": 2795859,
+      "seconds": 2.138
+    },
+    "sandboxed_image_write": {
+      "create_status": 204,
+      "existing_image_update_status": 204,
+      "delete_status": 204,
+      "byte_exact_readback": true
+    }
+  },
+  {
+    "pid": 7880,
+    "data_directory": "/home/tester/.local/share/acde/apps/tiddlywiki",
+    "server_sha256": "f99114be90663c8630cf4dbf461891d0f35dbe263556be1a436d19f5e9f25386",
+    "locks": [
+      {
+        "path": "/home/tester/.local/share/acde/storage/app-tiddlywiki/tiddlywiki-backend/wiki/.dopame.lock",
+        "device": 65026,
+        "inode": 120462
+      }
+    ],
+    "/status": {
+      "status": 200,
+      "bytes": 136,
+      "seconds": 0.067
+    },
+    "/": {
+      "status": 200,
+      "bytes": 2795859,
+      "seconds": 2.231
+    }
+  }
+]

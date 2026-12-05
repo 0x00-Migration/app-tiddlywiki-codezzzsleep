@@ -12,6 +12,8 @@ import tempfile
 import time
 from uuid import uuid4
 
+BOOT_TIMEOUT = 120
+
 
 def command(*arguments, stdin=None):
     completed = subprocess.run(["acdev", *arguments], input=stdin, text=True, capture_output=True, timeout=45)
@@ -26,7 +28,13 @@ def evaluate(window, source):
 
 def windows(app_id):
     listing = command("webs", "--session", "vm")
-    return list(dict.fromkeys(re.findall(rf"\b{re.escape(app_id)}#\d+\b", listing)))
+    names = []
+    for line in listing.splitlines():
+        columns = line.split(maxsplit=4)
+        if len(columns) >= 4 and columns[1] == 'app' and columns[3].isdigit():
+            if columns[2] == app_id or columns[2].startswith(app_id + '#'):
+                names.append(columns[0])
+    return list(dict.fromkeys(names))
 
 
 def eventually(check, condition, timeout=60):
@@ -46,21 +54,51 @@ def assert_page(web, source, condition, timeout=60):
     eventually(lambda: evaluate(web, source), condition, timeout)
 
 
+def ready_window(app_id, source, condition, exclude=()):
+    chosen = []
+    def check():
+        # Startup page names can change from process IDs to window numbers.
+        # Re-read NAME rather than keeping the first provisional identifier.
+        for web in windows(app_id):
+            if web in exclude:
+                continue
+            try:
+                if evaluate(web, source):
+                    chosen[:] = [web]
+                    return True
+            except (RuntimeError, json.JSONDecodeError):
+                continue
+        return False
+    eventually(check, condition, BOOT_TIMEOUT)
+    return chosen[0]
+
+
 def open_app(app_id):
     if not windows(app_id):
         evaluate("desktop", f'void import("acde:apps").then(({{apps}}) => apps.open({json.dumps(app_id)})); true')
-    eventually(lambda: len(windows(app_id)) > 0, f"{app_id} window")
-    return windows(app_id)[0]
+    return ready_window(app_id, "!!document.body && document.readyState === 'complete'", f"{app_id} page ready")
 
 
 def close_app(app_id):
     evaluate("desktop", f"""import('acde:windows').then(async ({{windows}}) => {{
-      for (const window of windows.list().filter(window => window.appId === {json.dumps(app_id)})) {{
+      for (const window of windows.list().filter(window => window.appId === {json.dumps(app_id)} || window.appId?.startsWith({json.dumps(app_id + '#')}))) {{
         await windows.close(window.id);
       }}
       return true;
     }})""")
     eventually(lambda: len(windows(app_id)) == 0, f"all {app_id} windows to exit")
+
+
+def close_window(web, app_id):
+    title = 'Closing test window ' + uuid4().hex
+    evaluate(web, f'(document.title={json.dumps(title)},true)')
+    assert_page('desktop', f"""import('acde:windows').then(async ({{windows}}) => {{
+      const target = windows.list().find(window => window.title === {json.dumps(title)});
+      if (!target) return false;
+      await windows.close(target.id);
+      return true;
+    }})""", 'native window close request')
+    eventually(lambda: web not in windows(app_id), 'second window closed before native file drag')
 
 
 def click(web, selector):
@@ -124,8 +162,12 @@ def native_image_drop(web, local, image_name, qmp_socket):
     guest_file = f"/home/tester/Downloads/{image_name}"
     command("vm", "push", str(local), guest_file)
     files = open_app("files")
-    assert_page(files, "[...document.querySelectorAll('button')].some(b=>b.title==='/home/tester/Downloads')", "file-manager sidebar ready")
-    evaluate(files, "([...document.querySelectorAll('button')].find(b=>b.title==='/home/tester/Downloads').click(),true)")
+    assert_page(files, """(() => {
+      const button = [...document.querySelectorAll('button')].find(b=>b.title==='/home/tester/Downloads');
+      if (!button || button.disabled) return false;
+      button.click();
+      return true;
+    })()""", "file-manager Downloads sidebar ready")
     target_title = f"TiddlyWiki drag target {image_name}"
     evaluate(web, f"(document.title={json.dumps(target_title)},true)")
     layout_source = f"""import('acde:windows').then(async ({{windows}}) => {{
@@ -139,13 +181,20 @@ def native_image_drop(web, local, image_name, qmp_socket):
       return true;
     }})"""
     assert_page("desktop", layout_source, "native window layout")
-    evaluate(files, "([...document.querySelectorAll('button')].find(b=>b.title==='刷新').click(),true)")
+    assert_page(files, """(() => {
+      const button = [...document.querySelectorAll('button')].find(b=>b.title==='刷新');
+      if (!button || button.disabled) return false;
+      button.click();
+      return true;
+    })()""", "file-manager refresh control ready")
     row_source = f"""(() => {{
       const row = [...document.querySelectorAll('button[draggable]')].find(b => b.title === {json.dumps(image_name)});
       if (!row) return null;
       row.scrollIntoView({{block:'center'}});
       const r = row.getBoundingClientRect();
-      return {{x:r.x+Math.min(100,r.width/2),y:r.y+r.height/2}};
+      const icon = row.querySelector('svg,img')?.getBoundingClientRect();
+      return {{x:icon?.width ? icon.x+icon.width/2 : r.x+Math.min(18,r.width/2),
+               y:icon?.height ? icon.y+icon.height/2 : r.y+r.height/2,draggable:row.draggable}};
     }})()"""
     assert_page(files, f"!!({row_source})", "image file in manager")
     point = evaluate(files, row_source)
@@ -154,6 +203,8 @@ def native_image_drop(web, local, image_name, qmp_socket):
     target = next(w for w in layout["windows"] if w["title"] == target_title)
     start = (file_window["rect"]["x"] + point["x"], file_window["rect"]["y"] + point["y"])
     end = (target["rect"]["x"] + 530, target["rect"]["y"] + 400)
+    evaluate(files, 'window.getSelection()?.removeAllRanges();true')
+    print(f'TRACE native drag from {start} to {end}, draggable={point["draggable"]}', flush=True)
     with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as connection:
         connection.settimeout(10)
         connection.connect(qmp_socket)
@@ -207,14 +258,14 @@ def verify_wiki(data_dir, qmp_socket=None):
     save_selector = 'button[aria-label="Confirm changes to this tiddler"]'
     entry = f'[data-tiddler-title="{title}"]'
     close_app(app_id)
+    started = time.monotonic()
     web = open_app(app_id)
-    assert_page(web, f'{clean} && !!document.querySelector(\'button[aria-label="Server status"]\')', "ready server wiki")
+    assert_page(web, f'{clean} && !!document.querySelector(\'button[aria-label="Server status"]\')', "ready server wiki", timeout=BOOT_TIMEOUT)
+    print(f'PASS first window server ready after {time.monotonic() - started:.1f}s', flush=True)
     orig = set(windows(app_id))
     assert_page(web, '!!document.querySelector("[data-dopame-new-window]")', "Dopame window control")
     click(web, "[data-dopame-new-window]")
-    eventually(lambda: len(set(windows(app_id)) - orig) > 0, "a separate window B")
-    second = list(set(windows(app_id)) - orig)[0]
-    assert_page(second, clean, "window B finished boot")
+    second = ready_window(app_id, clean, "window B finished boot", exclude=orig)
     print("PASS window B finished boot", flush=True)
     click(web, 'button[aria-label="new tiddler"]')
     assert_page(web, "!!document.querySelector('input.tc-titlebar')", "article editor")
@@ -243,8 +294,7 @@ def verify_wiki(data_dir, qmp_socket=None):
                 "associated tag popup")
     print("PASS associated tag popup", flush=True)
 
-    evaluate(second, "setTimeout(() => window.close(), 200); true")
-    eventually(lambda: second not in windows(app_id), "second window closed before native file drag")
+    close_window(second, app_id)
 
     with tempfile.TemporaryDirectory(prefix="tw-acceptance-") as temporary:
         local = Path(temporary) / image_name
@@ -261,13 +311,22 @@ def verify_wiki(data_dir, qmp_socket=None):
     image_path = stored_path(data_dir, image_name, metadata=True).removesuffix('.meta')
     eventually(lambda: file_test(image_path) and file_test(image_path + '.meta'), "separate PNG and metadata on disk")
     print("PASS separate PNG and metadata on disk", flush=True)
+    image_tag = f'ImageTag-{marker}'
+    click(web, f'[data-tiddler-title="{image_name}"] button[aria-label="Edit this tiddler"]')
+    fill(web, '.tc-edit-tags input', image_tag)
+    click(web, '.tc-add-tag-button button')
+    click(web, save_selector)
+    assert_page(web, clean, 'existing image and metadata saved together')
+    eventually(lambda: file_test(image_path + '.meta', image_tag), 'updated existing image metadata on disk')
+    print('PASS existing PNG and metadata updated through the sandboxed backend', flush=True)
     evaluate(web, "window.$tw.wiki.addTiddler({title:'$:/config/SyncPollingInterval',text:'3500'});true")
     assert_page(web, clean, "knowledge-base setting saved")
     close_app(app_id)
     web = open_app(app_id)
-    assert_page(web, f'{clean} && window.$tw?.wiki.tiddlerExists({json.dumps(image_name)})', "image tiddler after full reopen")
+    assert_page(web, f'{clean} && window.$tw?.wiki.tiddlerExists({json.dumps(image_name)})', "image tiddler after full reopen", timeout=BOOT_TIMEOUT)
     open_tiddler(web, image_name)
     assert_page(web, decoded_image, "decoded same PNG after full reopen")
+    assert_page(web, f'window.$tw.wiki.getTiddler({json.dumps(image_name)}).fields.tags.includes({json.dumps(image_tag)})', 'updated image tag after reopen')
     print("PASS decoded PNG after full reopen", flush=True)
     assert_page(web, "window.$tw.wiki.getTiddlerText('$:/config/SyncPollingInterval') === '3500'", "knowledge-base setting after full reopen")
     print("PASS knowledge-base setting survives complete close and reopen", flush=True)
