@@ -1,3 +1,5 @@
+import { importImage } from './image-action.js';
+
 class ActionError extends Error {
   constructor(code, message) { super(message); this.code = code; }
 }
@@ -77,12 +79,13 @@ async function searchTiddlers(args, call) {
 }
 
 void import('acde:actions').then(({ actions }) => {
-  for (const [name, handler] of Object.entries({ save_tiddler: saveTiddler, read_tiddler: readTiddler, search_tiddlers: searchTiddlers })) {
+  for (const [name, handler] of Object.entries({ save_tiddler: saveTiddler, read_tiddler: readTiddler, search_tiddlers: searchTiddlers, import_image: (args, call) => importImage(args, call, api) })) {
     actions.handle(name, async (args, call) => {
       try { return { ok: true, output: await handler(args, call) }; }
       catch (error) {
+        if (error.code === 'save_uncertain') return { error: { code: error.code, message: error.message } };
         if (call.signal.aborted) return { error: { code: 'cancelled', message: 'The TiddlyWiki action was cancelled.' } };
-        return { error: { code: error instanceof ActionError ? error.code : 'wiki_error', message: error instanceof ActionError ? error.message : 'TiddlyWiki could not complete this action.' } };
+        return { error: { code: error instanceof ActionError || typeof error.code === 'string' ? error.code : 'wiki_error', message: error instanceof ActionError || typeof error.code === 'string' ? error.message : 'TiddlyWiki could not complete this action.' } };
       }
     });
   }

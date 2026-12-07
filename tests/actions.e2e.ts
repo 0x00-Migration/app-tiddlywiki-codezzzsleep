@@ -39,3 +39,35 @@ test('AI actions save, find and read durable notes without changing attachments 
   const protectedImage = await acde.action('tiddlywiki', 'save_tiddler', { title: image, text: 'would replace image' });
   expect('error' in protectedImage && protectedImage.error.code).toBe('not_text');
 });
+
+test('AI imports a selected PNG as a durable image tiddler and cancels an unselected image', async ({ app, acde, home }) => {
+  if (!app) throw new Error('TiddlyWiki did not open');
+  const dialog = app.getByRole('dialog', { name: 'Import an image' });
+  const cancelled = acde.action('tiddlywiki', 'import_image', {});
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+  const result = await cancelled;
+  expect('error' in result && result.error.code).toBe('cancelled');
+  const { copyFile } = await import('node:fs/promises');
+  const file = home + '/wiki-action.png';
+  await copyFile(new URL('./image-import.png', import.meta.url), file);
+  const imported = acde.action('tiddlywiki', 'import_image', { tags: ['AI image'] });
+  await expect(dialog).toBeVisible();
+  await acde.chooseFiles([file]);
+  await dialog.getByRole('button', { name: 'Choose image', exact: true }).click();
+  const image = await imported;
+  if (!('ok' in image)) throw new Error(JSON.stringify(image));
+  const { title } = image.output as { title: string };
+  const decoded = () => app.evaluate<boolean>(`[...document.querySelectorAll('[data-tiddler-title=' + JSON.stringify(${JSON.stringify(title)}) + '] img')].some(image => image.naturalWidth === 256 && image.naturalHeight === 160)`);
+  await expect.poll(decoded, { timeout: 10_000 }).toBe(true);
+  await expect.poll(() => app.evaluate<boolean>('!window.$tw.syncer.isDirty()'), { timeout: 10_000 }).toBe(true);
+  await app.reload({ timeout: 30_000 });
+  const fields = await app.evaluate<{ type: string; tags: string; text: string }>(`fetch('/recipes/default/tiddlers/' + encodeURIComponent(${JSON.stringify(title)})).then(r=>r.json())`);
+  expect(fields.type).toBe('image/png');
+  expect(fields.tags.includes('AI image')).toBe(true);
+  const { readFile } = await import('node:fs/promises');
+  expect(Buffer.from(fields.text, 'base64').equals(await readFile(file))).toBe(true);
+  // A reload starts at the app entry URL; follow the returned link again.
+  await app.evaluate(`window.location.hash = ${JSON.stringify(encodeURIComponent(title))}; true`);
+  await expect.poll(decoded, { timeout: 10_000 }).toBe(true);
+});

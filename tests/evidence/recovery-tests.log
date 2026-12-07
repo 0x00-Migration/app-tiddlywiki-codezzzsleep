@@ -1,0 +1,22 @@
+acdev test: tests/actions.e2e.ts
+bun test v1.4.5 (a7733435c)
+
+tests/actions.e2e.ts:
+(pass) AI actions save, find and read durable notes without changing attachments or system tiddlers [3608.96ms]
+(pass) AI imports a selected PNG as a durable image tiddler and cancels an unselected image [9563.58ms]
+
+ 2 pass
+ 0 fail
+ 19 expect() calls
+Ran 2 tests across 1 file. [13.23s]
+acdev test: tests/tiddlywiki.e2e.ts
+bun test v1.4.5 (a7733435c)
+
+tests/tiddlywiki.e2e.ts:
+(pass) TiddlyWiki stores, synchronizes, searches, and deletes tiddlers and images [10724.38ms]
+
+ 1 pass
+ 0 fail
+ 29 expect() calls
+Ran 1 test across 1 file. [10.78s]
+acdev test: 3 tests in 2 files: 3 passed, 0 failed

@@ -1,0 +1,17 @@
+ok     acdev: 1.2.3-ces.2 on Bun 1.4.5 (/root/dopame-apps/toolchain/acdev-ces2/versions/1.2.3-ces.2)
+ok     PATH: acdev on PATH is this one (/root/dopame-apps/toolchain/acdev-ces2/bin/acdev)
+ok     Bun and Node.js: Bun 1.4+ at /root/dopame-apps/toolchain/node_modules/@oven/bun-linux-x64/bin/bun; Node.js 22.3+ at /opt/webdcc/toolchain/bin/node
+ok     runtime: acdev 1.2.3-ces.2 (contract level 1) at /root/dopame-apps/toolchain/acdev-ces2/versions/1.2.3-ces.2/libexec/acdev (installed next to acdev)
+ok     contract level: level 1 on both sides (acdev runtime 1.2.3-ces.2, SDK 1.2.3-ces.2)
+warn   display: neither WAYLAND_DISPLAY nor DISPLAY is set, so acdev app and acdev desktop cannot open a host window here: they would try to start a session on the screen (DRM) instead
+       fix: run acdev dev --headless, or run it inside a graphical session
+warn   gpu: llvmpipe (LLVM 20.1.2, 256 bits) (Vulkan, CPU, driver llvmpipe Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)): drew a test frame in 489 ms; this is a software adapter, so pages render on the CPU and animate slowly
+       fix: install or update the GPU's driver (on Linux its Vulkan driver), or run on a machine with a GPU
+ok     acdev dev sessions: none running
+ok     project: tiddlywiki-for-dopame, app (acde.config.jsonc): acdev check finds nothing wrong
+ok     platform: linux (session, desktop, standalone) has every required capability
+ok     dependencies: installed with bun (runs on Bun 1.4+), @acde/api 1.2.3-ces.2
+ok     git: .acde/ (the build output) is ignored
+warn   agent skill: the acdev skill is not installed for any coding agent
+       fix: acdev skills install
+acdev doctor: no errors, 3 warnings

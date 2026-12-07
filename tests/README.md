@@ -1,15 +1,19 @@
 # 测试说明
 
-本机测试和构建使用 acdev 1.2.3、Bun 1.4.5 和 Python 3。本轮完整系统的实际后端使用 Dopame 内置的 Bun 1.4.4，已通过沙箱和桌面验证。完整系统实测使用从发布镜像启动的 Dopame 开发虚拟机；它与主办方的正式验收环境分别运行。
+当前开发测试和构建使用赛事版本 acdev 1.2.3-ces.2、Bun 1.4.5 和 Python 3。下列完整系统历史记录的实际后端使用 Dopame 内置的 Bun 1.4.4；新功能在完整系统中的覆盖须按验证记录逐项核对。完整系统实测使用从发布镜像启动的 Dopame 开发虚拟机；它与主办方的正式验收环境分别运行。
 
 ## 开发运行时
 
 ```sh
 acdev doctor
 acdev test tests/tiddlywiki.e2e.ts
+acdev test tests/actions.e2e.ts
+TIDDLYWIKI_MULTI_WINDOW=1 acdev test tests/tiddlywiki.e2e.ts --desktop tests/desktop --workers 1 --timeout 90000
 ```
 
-覆盖编辑、慢同步请求期间保留输入、搜索、标签、删除确认和图片导入。
+覆盖编辑、慢同步请求期间保留输入、搜索、标签、删除确认和图片导入。结构化动作测试包含正文关键词与标签组合、重载读回、元数据保留、附件保护，以及真实文件选择器导入 PNG、取消、重载后的完整字节与图片解码。
+
+多窗口用例使用最小测试桌面，以提供 `acde:open` 所需的桌面服务；默认单应用开发会话不支持 `apps.open`。测试仍点击应用的 **New window** 按钮，等待第二个独立后端加载，并检查窗口 A 保存的正文出现在窗口 B。CPU 软件渲染时页面重载允许 30 秒，未省略重载或同步断言。
 
 ## 后端恢复与磁盘故障
 
