@@ -56,5 +56,6 @@ acdev build
 ## 总管界面操作
 
 创建、编辑、保存、删除和搜索沿用上游的按钮名称、输入框和 `aria-label`；新增的 **New window** 是标准按钮。总管可以通过这些界面元素操作本地知识库。
+标题和侧栏搜索输入原先没有可读名字，适配层补上 **Tiddler title** 与 **Search tiddlers**，使其可按角色和名字识别；正文沿用 **Type the text for this tiddler**。
 
 开发测试入口和测试范围见 [测试说明](tests/README.md)，实测结果与证据见 [验证记录](tests/VALIDATION.md)。
