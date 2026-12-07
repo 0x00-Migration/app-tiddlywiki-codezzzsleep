@@ -86,3 +86,9 @@ acdev build
 ## 参赛指南与后续维护
 
 后续维护者与 Agent 请先读 [AGENTS.md](AGENTS.md)、[完整 Star Hunter 参赛指南](docs/Star-Hunter-Participation-Guide-2026-12-07.md)和[本项目验收清单](docs/CONTEST-CHECKLIST.md)。完整指南保留 2026-12-07 原文；当前证据与待验项以验收清单和验证记录核对，不能把历史建议或条件分数当作官方结论。
+
+## 真实总管验收记录
+
+2026-12-08：自然语言实际调用 save_tiddler、search_tiddlers、import_image 已完成，返回与真实存储匹配。完整自主界面核心验收仍未完成；继续前需恢复指定 FreeGG 模型服务。
+
+[逐项证据与环境](tests/CHIEF-ACCEPTANCE.json)；[验收清单](docs/CONTEST-CHECKLIST.md)。正常图片选择需要用户参与；上述本地结果不代替正式环境与官方评分。
