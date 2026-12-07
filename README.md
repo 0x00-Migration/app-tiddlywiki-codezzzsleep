@@ -78,4 +78,4 @@ acdev build
 
 创建、编辑、保存、删除和搜索沿用上游的按钮名称、输入框和 `aria-label`；新增的 **New window** 是标准按钮。总管可以通过这些界面元素操作本地知识库。
 
-开发测试入口和测试范围见 [测试说明](tests/README.md)，实测结果与证据见 [验证记录](tests/VALIDATION.md)。
+当前 GitHub CI 保留原有 acdev 1.2.3 配置检查与构建；本轮 CES2 构建、动作与独立窗口 E2E 已在本地通过。工作流升级的发布被 GitHub 拒绝，原因为当前 OAuth 凭据缺少 workflow scope；改动另存 `tiddlywiki-ces2-ci.patch`，待具备工作流发布权限后作为独立提交追加。开发测试入口和范围见 [测试说明](tests/README.md)，实测结果与证据见 [验证记录](tests/VALIDATION.md)。
