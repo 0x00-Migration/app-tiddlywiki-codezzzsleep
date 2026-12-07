@@ -78,6 +78,6 @@
 
 标记 `12f53cab` 的[完整核心及真实拖放日志](evidence/os-tiddlywiki-candidate-native-drag-recovery.log)全程通过：服务器版、实际 `.tid` 增改删与标签/正文搜索、第二窗口同步；通过真实文件管理器和 QMP 鼠标拖入 PNG；独立图片与 `.meta` 落盘、已有图片元数据更新；所有窗口退出重开后图片解码及既有轮询设置保留。该次首窗口就绪耗时 31.2 秒，未掩盖软件模拟的启动延迟。
 
-图片动作也使用真实 GTK 选择器选择 PNG，返回[独立图片条目](evidence/os-tiddlywiki-import_image-e1af8978.json)。原驱动已完成导入后解码、全退出重开、GET 字节/类型/标签相等断言，随后因假定图片链接仍在侧栏而[停止](evidence/os-tw-native-image-recovery.log)；前置断言由执行代理核查，不伪称整份脚本通过。同一图片随后通过具名 **Search tiddlers** 搜索并点击，[重开后解码检查通过](evidence/semantic-recovery-tiddlywiki-native-reopen.jsonl)，未重新导入重复数据。[核对说明](evidence/os-tw-native-image-recovery-reconciliation.json)保留原始失败、成功断言与补齐范围。
+图片动作也使用真实 GTK 选择器选择 PNG，返回[独立图片条目](evidence/os-tiddlywiki-import_image-e1af8978.log)。原驱动已完成导入后解码、全退出重开、GET 字节/类型/标签相等断言，随后因假定图片链接仍在侧栏而[停止](evidence/os-tw-native-image-recovery.log)；前置断言由执行代理核查，不伪称整份脚本通过。同一图片随后通过具名 **Search tiddlers** 搜索并点击，[重开后解码检查通过](evidence/semantic-recovery-tiddlywiki-native-reopen.jsonl)，未重新导入重复数据。[核对说明](evidence/os-tw-native-image-recovery-reconciliation.json)保留原始失败、成功断言与补齐范围。
 
 上述完整系统结果仍不证明系统总管独立根据自然语言规划、选择控件或动作并完成审批；正式冻结环境验收、优秀等级及加分尚无官方结果。

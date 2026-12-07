@@ -1,7 +1,7 @@
 {
   "candidate_commit": "2315faadb398173790237770ccb1a8dc346425f8",
   "title": "proof.png-501775e9228f9edfe530fdb73a6e8859",
-  "action_result": "os-tiddlywiki-import_image-e1af8978.json",
+  "action_result": "os-tiddlywiki-import_image-e1af8978.log",
   "picker_tree": "os-tw-native-image-recovery-tree.txt",
   "executed_script": "semantic-recovery-tw-native-image.py",
   "observation": "Original run passed native portal selection, action result, immediate 180px decode, full close/reopen, equal base64/type/tag assertions; then failed because it assumed the image sidebar link remained present. Those pre-error assertions were checked by the executing agent, not separately logged PASS records.",
