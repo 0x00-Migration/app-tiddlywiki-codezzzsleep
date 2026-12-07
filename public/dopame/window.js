@@ -1,3 +1,5 @@
+import './accessibility.js';
+
 document.addEventListener('click', async (event) => {
   const button = event.target.closest('button[data-dopame-new-window]');
   if (!button) return;

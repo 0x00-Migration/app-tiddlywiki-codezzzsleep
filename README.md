@@ -77,5 +77,6 @@ acdev build
 四个动作覆盖保存条目、搜索内容、导入独立图片三条核心功能，`read_tiddler` 另用于读回结果。开发调试和自动测试直接调用动作，不代表已通过系统总管自然语言调用与审批的正式验收；该项需在主办方支持的环境中另行验证。正文搜索和图片导入是对既有上游功能的总管调用适配，未将其声称为上游没有的新功能。
 
 创建、编辑、保存、删除和搜索沿用上游的按钮名称、输入框和 `aria-label`；新增的 **New window** 是标准按钮。总管可以通过这些界面元素操作本地知识库。
+标题和侧栏搜索输入原先没有可读名字，适配层补上 **Tiddler title** 与 **Search tiddlers**，使其可按角色和名字识别；正文沿用 **Type the text for this tiddler**。
 
 当前 GitHub CI 保留原有 acdev 1.2.3 配置检查与构建；本轮 CES2 构建、动作与独立窗口 E2E 已在本地通过。工作流升级的发布被 GitHub 拒绝，原因为当前 OAuth 凭据缺少 workflow scope；改动另存 `tiddlywiki-ces2-ci.patch`，待具备工作流发布权限后作为独立提交追加。开发测试入口和范围见 [测试说明](tests/README.md)，实测结果与证据见 [验证记录](tests/VALIDATION.md)。
