@@ -130,7 +130,7 @@
     },
     {
       "name": "search_tiddlers",
-      "description": "Search current personal tiddler titles by a case-insensitive keyword, an exact tag, or both. Returns up to twenty titles and links. Use read_tiddler to retrieve their contents.",
+      "description": "Search the current server-side personal tiddler titles and text by a case-insensitive keyword, an exact tag, or both. Returns up to twenty titles, matching excerpts and links, including notes not loaded in this window.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -179,12 +179,17 @@
                 },
                 "url": {
                   "type": "string"
+                },
+                "excerpt": {
+                  "type": "string",
+                  "maxLength": 180
                 }
               },
               "required": [
                 "title",
                 "tags",
-                "url"
+                "url",
+                "excerpt"
               ],
               "additionalProperties": false
             }

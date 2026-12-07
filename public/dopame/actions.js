@@ -70,12 +70,10 @@ async function searchTiddlers(args, call) {
   const keyword = args.keyword === undefined ? '' : text(args.keyword, 'Keyword', 240).toLocaleLowerCase();
   const tag = args.tag === undefined ? '' : text(args.tag, 'Tag', 80);
   if (!keyword && !tag) throw new ActionError('bad_args', 'Supply a title keyword or a tag.');
-  // Read the server's current index; unloaded and other-window tiddlers are included.
-  const index = await api('/recipes/default/tiddlers.json', call.signal);
-  const tiddlers = index.filter((entry) => !entry.title.startsWith('$:/') &&
-    (!keyword || entry.title.toLocaleLowerCase().includes(keyword)) && (!tag || tags(entry.tags).includes(tag)))
-    .slice(0, 20).map((entry) => ({ title: entry.title, tags: tags(entry.tags), url: noteUrl(entry.title) }));
-  return { tiddlers };
+  const query = new URLSearchParams();
+  if (keyword) query.set('keyword', keyword);
+  if (tag) query.set('tag', tag);
+  return api('/dopame/search?' + query, call.signal);
 }
 
 void import('acde:actions').then(({ actions }) => {
