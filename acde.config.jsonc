@@ -5,9 +5,16 @@
   "label": "TiddlyWiki",
   "icon": "accessories-text-editor",
   "entry": "/",
-  "size": [1100, 740],
+  "size": [
+    1100,
+    740
+  ],
   "multiple": true,
-  "capabilities": { "open": ["tiddlywiki"] },
+  "capabilities": {
+    "open": [
+      "tiddlywiki"
+    ]
+  },
   "backend": {
     "entry": "server.ts",
     "files": [
@@ -20,5 +27,177 @@
       "node_modules/tiddlywiki/package.json",
       "LICENSE"
     ]
-  }
+  },
+  "actions": [
+    {
+      "name": "save_tiddler",
+      "description": "Create or update a personal text tiddler. Replaces its text at this title; preserves other fields and, when tags are omitted, existing tags. System tiddlers and attachments cannot be changed.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 65536
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "title",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructive": true
+      }
+    },
+    {
+      "name": "read_tiddler",
+      "description": "Read the saved text and tags of a personal tiddler by its exact title. Use a title returned by search_tiddlers.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "text",
+          "tags",
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnly": true
+      }
+    },
+    {
+      "name": "search_tiddlers",
+      "description": "Search current personal tiddler titles by a case-insensitive keyword, an exact tag, or both. Returns up to twenty titles and links. Use read_tiddler to retrieve their contents.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "keyword": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "tag": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "required": [],
+        "additionalProperties": false,
+        "anyOf": [
+          {
+            "required": [
+              "keyword"
+            ]
+          },
+          {
+            "required": [
+              "tag"
+            ]
+          }
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "tiddlers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "tags": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "url": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "title",
+                "tags",
+                "url"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "tiddlers"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnly": true
+      }
+    }
+  ]
 }

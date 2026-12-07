@@ -58,6 +58,11 @@ async function start() {
       tags: ['$:/tags/RawMarkup'],
       text: '<script type="module" src="/dopame/window.js"></script>',
     });
+    tiddlyWiki.wiki.addTiddler({
+      title: '$:/Dopame/ActionsScript',
+      tags: ['$:/tags/RawMarkup'],
+      text: '<script type="module" src="/dopame/actions.js"></script>',
+    });
   });
   tiddlyWiki.boot.argv = [wiki, '--listen', 'host=127.0.0.1', `port=${process.env.PORT ?? '3000'}`];
   disk.read(() => tiddlyWiki.boot.boot());
