@@ -41,9 +41,12 @@ test('TiddlyWiki stores, synchronizes, searches, and deletes tiddlers and images
   let secondName: string | undefined;
   if (process.env.TIDDLYWIKI_MULTI_WINDOW === '1') {
     await app.getByRole('button', { name: 'New window', exact: true }).click();
-    secondName = (await acde.webs()).find((web) => web.app === 'tiddlywiki' && web.name !== windows[0].name)?.name;
-    if (!secondName) throw new Error('A second independent TiddlyWiki window did not open');
-    await expect.poll(() => acde.evaluate<boolean>(secondName!, `Boolean(window.$tw?.syncer)`)).toBe(true);
+    // Opening a new window starts its own backend asynchronously.
+    await expect.poll(async () => {
+      secondName = (await acde.webs()).find((web) => web.app === 'tiddlywiki' && web.name !== windows[0].name)?.name;
+      return Boolean(secondName);
+    }, { timeout: 30_000 }).toBe(true);
+    await expect.poll(() => acde.evaluate<boolean>(secondName!, `Boolean(window.$tw?.syncer)`), { timeout: 30_000 }).toBe(true);
   }
 
   await create.click();
