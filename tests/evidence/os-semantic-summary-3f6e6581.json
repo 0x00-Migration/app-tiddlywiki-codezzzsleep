@@ -1,0 +1,24 @@
+{
+  "marker": "3f6e6581",
+  "application": "tiddlywiki",
+  "source": "semantic-recovery-tiddlywiki-3f6e6581.jsonl",
+  "source_sha256": "c6d52bb46be19776e104b96debd41879cd188abfe98c68dba882ce95240cce42",
+  "candidate_runtime_source": "2315faa; publish branch af894cc has identical runtime source and tests, with baseline hosted workflow and publication documentation differences only",
+  "backend_sha256": "e370bf7b0bb82eb8bbe76d060ca793a05e279b7e49b810d75003cc790e4e9edb",
+  "passed_checks": [
+    "Server status is a visible named server-edition control",
+    "wiki server revision 1 and tag saved",
+    "window B fetched revision 1",
+    "wiki server revision 2 and tag saved",
+    "window B fetched revision 2",
+    "saved entry survives all-window exit",
+    "preexisting polling setting retained",
+    "deleted entry absent in UI",
+    "deleted entry absent on server"
+  ],
+  "limitations": [
+    "No semantic file-manager drag prepared: execute existing tiddlywiki-os-guest.py separately for actual PNG drag, .tid/.meta disk and full-reopen evidence. This script is not Chief natural-language acceptance. Setting retention checks existing polling interval, not a new settings mutation.",
+    "scripted semantic UI evidence; not system Chief natural-language acceptance"
+  ],
+  "redaction": "Absolute local evidence paths replaced by filenames. Synthetic wiki data and read-only GET/DOM evidence retained. No credentials/account environment or complete cross-application logs copied."
+}
