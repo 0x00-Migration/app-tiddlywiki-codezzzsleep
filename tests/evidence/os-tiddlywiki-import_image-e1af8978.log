@@ -1,0 +1,14 @@
+{"app": "tiddlywiki", "action": "import_image", "args": {"tags": ["OS验收"]}}
+{
+  "ok": true,
+  "output": {
+    "title": "proof.png-501775e9228f9edfe530fdb73a6e8859",
+    "type": "image/png",
+    "url": "/#proof.png-501775e9228f9edfe530fdb73a6e8859"
+  },
+  "untrusted": true
+}
+
+pending
+progress 0% Choose a PNG or JPEG in the TiddlyWiki window.
+progress 50% Saving the image and its metadata.

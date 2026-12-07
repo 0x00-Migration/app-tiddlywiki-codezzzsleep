@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "semantic-recovery-tw-native-image.py", line 62, in <module>
+    main()
+  File "semantic-recovery-tw-native-image.py", line 56, in main
+    raise RuntimeError('Persisted image bytes exist but no semantic reopen link; decoded-reopen check incomplete')
+RuntimeError: Persisted image bytes exist but no semantic reopen link; decoded-reopen check incomplete

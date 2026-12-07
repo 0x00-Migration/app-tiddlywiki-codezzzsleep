@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { installStorage } from './storage';
 import { openWikiStorage } from './disk-storage';
+import { installSearchRoute } from './search';
 
 const temporaryFileSystem = 0x01021994;
 const upstream = join(import.meta.dir, 'node_modules/tiddlywiki');
@@ -41,6 +42,7 @@ async function start() {
   const tiddlyWiki = require(join(upstream, 'boot/boot.js')).TiddlyWiki();
   tiddlyWiki.hooks.addHook('th-server-command-post-start', (server: any, nodeServer: any) => {
     installStorage(tiddlyWiki, server, nodeServer, disk);
+    installSearchRoute(tiddlyWiki, server);
   });
   tiddlyWiki.hooks.addHook('th-boot-tiddlers-loaded', () => {
     const pollInterval = '$:/config/SyncPollingInterval';
@@ -57,6 +59,11 @@ async function start() {
       title: '$:/Dopame/WindowScript',
       tags: ['$:/tags/RawMarkup'],
       text: '<script type="module" src="/dopame/window.js"></script>',
+    });
+    tiddlyWiki.wiki.addTiddler({
+      title: '$:/Dopame/ActionsScript',
+      tags: ['$:/tags/RawMarkup'],
+      text: '<script type="module" src="/dopame/actions.js"></script>',
     });
   });
   tiddlyWiki.boot.argv = [wiki, '--listen', 'host=127.0.0.1', `port=${process.env.PORT ?? '3000'}`];

@@ -1,0 +1,8 @@
+{
+  "type": "desktop",
+  "id": "tiddlywiki-test-desktop",
+  "label": "TiddlyWiki test desktop",
+  "entry": "index.html",
+  "services": {},
+  "apps": []
+}

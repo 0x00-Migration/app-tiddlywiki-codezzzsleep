@@ -49,8 +49,35 @@
 桌面安装包从待提交源码单独重新构建，安装时替换完整包目录。安装后后端文件的 SHA-256 与构建结果一致；具体摘要见磁盘记录。以上日志覆盖所列场景，未将进程强杀测试表述为整机突然断电测试。
 
 
+## 2026-12-07：赛事运行时与调用覆盖补验
+
+使用 acdev 1.2.3-ces.2、同版本 SDK 和 Bun 1.4.5。`acdev doctor` 无错误；无显示器、CPU 软件渲染和未全局安装 agent skill 为环境警告。[Doctor](evidence/recovery-doctor.log)、[配置检查](evidence/recovery-check.log)、[构建](evidence/recovery-build.log) 均完成。
+
+[开发测试](evidence/recovery-tests.log) 为 3 通过、0 失败：原核心流程、正文词与标签组合查询、元数据保留、附件保护，以及真实选图、取消、持久化字节与重载后图片解码。[独立窗口测试](evidence/recovery-multiwindow.log) 另为 1 通过、0 失败，点击 New window 后检查第二后端与服务器同步。该用例显式使用 `--desktop tests/desktop`；单应用测试会话中的 `apps.open` 不受支持。
+
+复验时保留了两项原始失败：页面重载超过默认 5 秒，后改为允许 30 秒并保留读回断言；多窗口在默认单应用会话不受支持，改用具备桌面服务的测试夹具。增强图片可见性检查还发现新动作把导航事件送到根 widget，图片保存后未打开；现跟随原生 hash 链接，导入后及重载后均验证实际解码尺寸。
+
+本段结果属于开发运行时；本轮候选包的完整 OS、全窗口退出重开和原生图片证据见下节。系统总管自然语言审批及正式验收仍未证明。前文完整 OS 历史证据保留其原有版本和范围。
+
+当前托管 CI 保留基线 acdev 1.2.3 的配置检查和构建，未运行上述 E2E。GitHub 因当前 OAuth 凭据缺少 workflow scope 拒绝了同批工作流更新的发布；CES2、固定 Bun 与 E2E/多窗步骤已另存 `tiddlywiki-ces2-ci.patch`，待具备工作流发布权限后单独应用提交。本地通过不等于托管 CES2/E2E 已通过。
+
+
 ## 2026-12-07：标题和搜索字段的语义名称修复
 
 完整 OS 的语义树复核发现标题输入与侧栏搜索输入缺少可读名字；正文与标签输入原有名字可用。适配层仅为这两个字段添加 `Tiddler title` 和 `Search tiddlers`，不改编辑器或搜索逻辑。核心回归改为按 textbox/searchbox 的名称定位。
 
 相同修复此前已在本地 Feature 候选分支上使用 CES2、Bun 1.4.5 和最小测试桌面通过多窗口核心回归（[日志](evidence/recovery-a11y-tests.log)）；该结果不是仅含本修复的 main 分支独立运行，也不将 Feature 功能视为已合入 main。本修复与 Feature 无代码依赖，后续完整系统记录仍须与实际安装版本对应。
+
+## 2026-12-07：最终候选的完整系统语义复验
+
+最终候选在官方公开 `20261205T020004Z` 镜像派生的开发虚拟机运行，使用软件模拟；构建机为 CES2/Bun 1.4.5，系统后端为镜像内置 Bun 1.4.4。该公开镜像与主办方按 12 月 4 日冻结的正式验收环境未获等价确认。安装后后端 SHA-256 为 `e370bf7b0bb82eb8bbe76d060ca793a05e279b7e49b810d75003cc790e4e9edb`，语义命名修复已包含在候选前端。
+
+标记 `3f6e6581` 的[操作记录](evidence/semantic-recovery-tiddlywiki-3f6e6581.jsonl)、[短日志](evidence/os-tw-semantic-recovery-attempt4.log)和[审查摘要](evidence/os-semantic-summary-3f6e6581.json)包含 9 项通过检查：服务器版 **Server status** 控件可见；新建带标签条目后保存；同一条目两轮修改正文，每轮从窗口 B 搜索正文关键词并点击读回；全窗口退出重开后正文保留；已有轮询设置值仍为 `3500`；最后通过具名删除确认对话框删除，界面无条目且服务器 GET 返回 404。标签与正文随每轮保存核对。
+
+写操作由可读角色和名称驱动，只读 DOM/GET 核对保存结果。复验保留第一轮数据继续第二轮，没有将已有轮询值保留说成新增一次设置变更。该语义脚本未包含图片拖放、图片文件与元数据落盘，记录中的 `LIMIT` 明确保留；下列图片专项补充该范围。
+
+标记 `12f53cab` 的[完整核心及真实拖放日志](evidence/os-tiddlywiki-candidate-native-drag-recovery.log)全程通过：服务器版、实际 `.tid` 增改删与标签/正文搜索、第二窗口同步；通过真实文件管理器和 QMP 鼠标拖入 PNG；独立图片与 `.meta` 落盘、已有图片元数据更新；所有窗口退出重开后图片解码及既有轮询设置保留。该次首窗口就绪耗时 31.2 秒，未掩盖软件模拟的启动延迟。
+
+图片动作也使用真实 GTK 选择器选择 PNG，返回[独立图片条目](evidence/os-tiddlywiki-import_image-e1af8978.log)。原驱动已完成导入后解码、全退出重开、GET 字节/类型/标签相等断言，随后因假定图片链接仍在侧栏而[停止](evidence/os-tw-native-image-recovery.log)；前置断言由执行代理核查，不伪称整份脚本通过。同一图片随后通过具名 **Search tiddlers** 搜索并点击，[重开后解码检查通过](evidence/semantic-recovery-tiddlywiki-native-reopen.jsonl)，未重新导入重复数据。[核对说明](evidence/os-tw-native-image-recovery-reconciliation.json)保留原始失败、成功断言与补齐范围。
+
+上述完整系统结果仍不证明系统总管独立根据自然语言规划、选择控件或动作并完成审批；正式冻结环境验收、优秀等级及加分尚无官方结果。
