@@ -16,10 +16,10 @@ test('TiddlyWiki stores, synchronizes, searches, and deletes tiddlers and images
   const imageName = 'TiddlyWiki-acceptance.png';
   const serverStatus = app.getByRole('button', { name: 'Server status', exact: true });
   const create = app.getByRole('button', { name: 'new tiddler', exact: true });
-  const editTitle = app.locator('input.tc-titlebar');
-  const editText = app.locator('textarea.tc-edit-texteditor-body');
+  const editTitle = app.getByRole('textbox', { name: 'Tiddler title', exact: true });
+  const editText = app.getByRole('textbox', { name: 'Type the text for this tiddler', exact: true });
   const commit = app.getByRole('button', { name: 'Confirm changes to this tiddler', exact: true });
-  const search = app.locator('.tc-sidebar-search input.tc-popup-handle');
+  const search = app.getByRole('searchbox', { name: 'Search tiddlers', exact: true });
   const entry = app.locator(`[data-tiddler-title="${title}"]`);
   const snapshot = () => app.evaluate<{
     clean: boolean;
