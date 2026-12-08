@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-08",
+  "current_sdk": "1.2.3-ces.7",
+  "main_before_cleanup": "f0f4dce5f6081f3c50554438c4ef1c9b4881d6d1",
+  "historical_calls": {
+    "functions": [
+      "save_tiddler",
+      "search_tiddlers",
+      "import_image"
+    ],
+    "three_core_calls": "passed; exact original record archived privately"
+  },
+  "current_ui": {
+    "task": "chief-tokenrhythm-tw-ces7-ui-r1-open-20261208-2",
+    "actual_tool_calls": 54,
+    "native_final_reply": "missing",
+    "saved_tiddler_tag_and_body_R1": "verified",
+    "full_core_ui": "incomplete"
+  },
+  "ci": {
+    "tool": "1.2.3-ces.7",
+    "automatic_e2e": false
+  },
+  "official_grade_score_ranking": "unknown",
+  "current_provider": "tokenrhythm",
+  "current_model": "deepseek-v4.1-flash-1017",
+  "retired_provider_removed": true,
+  "historical_originals": "Retained privately, not rewritten as new-provider tests"
+}

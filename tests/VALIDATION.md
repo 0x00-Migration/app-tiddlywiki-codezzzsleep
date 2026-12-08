@@ -84,6 +84,10 @@
 
 ## Real system Chief acceptance (2026-12-08)
 
-Current results supersede the earlier unverified natural-language items above. 真实总管已通过自然语言选择并调用 save_tiddler、search_tiddlers、import_image，覆盖三条不同核心，返回与磁盘/数据库逐项匹配；见 [CHIEF-ACCEPTANCE.json](CHIEF-ACCEPTANCE.json)。完整自主界面核心验收仍未完成；继续前需恢复指定 FreeGG 模型服务。
+Current results supersede the earlier unverified natural-language items above. 真实总管已通过自然语言选择并调用 save_tiddler、search_tiddlers、import_image，覆盖三条不同核心，返回与磁盘/数据库逐项匹配；见 [CURRENT-ACCEPTANCE-20261208.json](CURRENT-ACCEPTANCE-20261208.json)。完整自主界面核心验收仍未完成；当前只使用已配置的 DeepSeek；完整自主界面任务仍待补齐。
 
-The runtime source SHA, exact actual model calls and outputs, persistence evidence and remaining limits are in [CHIEF-ACCEPTANCE.json](CHIEF-ACCEPTANCE.json). This was the public 2026-12-05 OS under TCG with SDK 1.2.3-ces.2, guest Bun 1.4.4 and the user-selected FreeGG gpt-6.1-sol via a local Responses adapter. User file selection is recorded separately. No official grade or score is claimed.
+The runtime source SHA, exact actual model calls and outputs, persistence evidence and remaining limits are in [CURRENT-ACCEPTANCE-20261208.json](CURRENT-ACCEPTANCE-20261208.json). This was the public 2026-12-05 OS under TCG with SDK 1.2.3-ces.2, guest Bun 1.4.4 and the user-selected 已退役服务 已退役的历史模型 via a local Responses adapter. User file selection is recorded separately. No official grade or score is claimed.
+
+## Current model service cleanup (2026-12-08)
+
+Current real Chief tests use TokenRhythm / deepseek-v4.1-flash-1017. The retired service and local transport have been removed. Original provider-specific records are retained privately; historical descriptions here use neutral names and are not relabelled as current-model tests.

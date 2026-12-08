@@ -89,6 +89,10 @@ acdev build
 
 ## 真实总管验收记录
 
-2026-12-08：自然语言实际调用 save_tiddler、search_tiddlers、import_image 已完成，返回与真实存储匹配。完整自主界面核心验收仍未完成；继续前需恢复指定 FreeGG 模型服务。
+2026-12-08：自然语言实际调用 save_tiddler、search_tiddlers、import_image 已完成，返回与真实存储匹配。完整自主界面核心验收仍未完成；当前只使用已配置的 DeepSeek；完整自主界面任务仍待补齐。
 
-[逐项证据与环境](tests/CHIEF-ACCEPTANCE.json)；[验收清单](docs/CONTEST-CHECKLIST.md)。正常图片选择需要用户参与；上述本地结果不代替正式环境与官方评分。
+[逐项证据与环境](tests/CURRENT-ACCEPTANCE-20261208.json)；[验收清单](docs/CONTEST-CHECKLIST.md)。正常图片选择需要用户参与；上述本地结果不代替正式环境与官方评分。
+
+## 当前总管模型配置
+
+当前总管开发验收只使用 DeepSeek（TokenRhythm，`deepseek-v4.1-flash-1017`）。旧模型服务和桥接入口已删除。旧提供者的原始验收文件移出参赛代码并私有保存；本文与验收清单仅展示中性历史说明，不将旧结果改称为 DeepSeek 新测试。[当前记录](tests/CURRENT-ACCEPTANCE-20261208.json)。
