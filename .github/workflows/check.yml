@@ -32,7 +32,12 @@ jobs:
       - name: Install Linux development runtime libraries
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libgstreamer-plugins-base1.0-0 libpipewire-0.3-0 libfontconfig1
+          sudo apt-get install -y --no-install-recommends libgstreamer-plugins-base1.0-0 libpipewire-0.3-0 libfontconfig1 libvulkan1 mesa-vulkan-drivers
+      - name: Select software Vulkan renderer
+        run: |
+          vulkan_icd="$(rg --files /usr/share/vulkan/icd.d | rg '/lvp_icd.*[.]json$' | head -n 1)"
+          test -n "$vulkan_icd"
+          echo "VK_DRIVER_FILES=$vulkan_icd" >> "$GITHUB_ENV"
       - name: Install acdev
         run: |
           curl -fsSL "$ACDEV_DIST/ces-7/install.sh" | sh -s -- --version "$ACDEV_VERSION" --no-modify-path
