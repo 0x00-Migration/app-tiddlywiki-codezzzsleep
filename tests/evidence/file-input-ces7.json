@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-09",
+  "base_main": "394ebd1",
+  "sdk": "1.2.3-ces.7",
+  "bun": "1.4.5",
+  "before": "visible import covered by transparent Browse input",
+  "after": {
+    "headless_e2e": {
+      "passed": 4,
+      "failed": 0
+    },
+    "multi_window_e2e": {
+      "passed": 1,
+      "failed": 0
+    },
+    "check": "passed",
+    "build": "passed"
+  },
+  "real_chief": {
+    "provider": "TokenRhythm",
+    "model": "deepseek-v4.1-flash-1017",
+    "native_final_reply": "present",
+    "visible_import_opens_picker": true,
+    "one_png_imported": true,
+    "image_sha256_matches_source": "5b9edeada1377033a541a71aa9fff54776f02783fa408c74793cd32b7a16fde8",
+    "original_files_unchanged": 27,
+    "first_and_second_round_body_retained": true,
+    "tag_save": "passed: separate follow-up, 8 calls/9 DeepSeek responses",
+    "image_visual_confirmation": "passed: independent window screenshot and complete 180x180 decoded image; syncer clean",
+    "full_core_ui": "incomplete",
+    "native_drag": "blocked: Chief tool schema lacks drag",
+    "model_image_input": "unsupported",
+    "setting_and_reopen": {
+      "actual_calls": 45,
+      "model_responses": 46,
+      "body_r1_and_r2": "retained",
+      "image_tag": "ces7-final retained",
+      "palette": "Vanilla -> Blue; Blue retained after full window exit",
+      "single_open_startup": "not passed; second open_app said already running",
+      "tool_errors": 2
+    }
+  }
+}
