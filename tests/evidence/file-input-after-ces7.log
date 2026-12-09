@@ -1,0 +1,11 @@
+acdev test: tests/browse.e2e.ts
+bun test v1.4.5 (a7733435c)
+
+tests/browse.e2e.ts:
+(pass) the normal import button opens the file picker and imports a PNG [5147.54ms]
+
+ 1 pass
+ 0 fail
+ 12 expect() calls
+Ran 1 test across 1 file. [5.21s]
+acdev test: 1 test in 1 file: 1 passed, 0 failed

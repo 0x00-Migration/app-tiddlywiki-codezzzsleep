@@ -8,10 +8,13 @@
 acdev doctor
 acdev test tests/tiddlywiki.e2e.ts
 acdev test tests/actions.e2e.ts
+acdev test tests/browse.e2e.ts
 TIDDLYWIKI_MULTI_WINDOW=1 acdev test tests/tiddlywiki.e2e.ts --desktop tests/desktop --workers 1 --timeout 90000
 ```
 
 覆盖编辑、慢同步请求期间保留输入、搜索、标签、删除确认和图片导入。结构化动作测试包含正文关键词与标签组合、重载读回、元数据保留、附件保护，以及真实文件选择器导入 PNG、取消、重载后的完整字节与图片解码。
+
+`browse.e2e.ts` 从 Tools 的可见 **import** 按钮打开正常选择器，通过上游 Import 面板提交 PNG，并核对图片解码、同步完成和服务端图片字节。修复前同一测试在点击 import 时因透明 Browse 输入遮挡而失败。
 
 多窗口用例使用最小测试桌面，以提供 `acde:open` 所需的桌面服务；默认单应用开发会话不支持 `apps.open`。测试仍点击应用的 **New window** 按钮，等待第二个独立后端加载，并检查窗口 A 保存的正文出现在窗口 B。CPU 软件渲染时页面重载允许 30 秒，未省略重载或同步断言。
 

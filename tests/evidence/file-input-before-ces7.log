@@ -1,0 +1,27 @@
+acdev test: tests/browse.e2e.ts
+bun test v1.4.5 (a7733435c)
+
+tests/browse.e2e.ts:
+ 7 |   const image = 'normal-browse-import.png';
+ 8 |   const file = join(home, image);
+ 9 |   await copyFile(new URL('./image-import.png', import.meta.url), file);
+10 |   await app.getByRole('tab', { name: 'Tools', exact: true }).click();
+11 |   await acde.chooseFiles([file]);
+12 |   await app.getByRole('button', { name: 'import', exact: true }).first().click();
+                                                                              ^
+ActError: window(app "tiddlywiki").getByRole("button", { name: "import", exact: true }).nth(0): click: covered by another element: <button "Browse"> (604)
+
+acdev test: saved error.txt, output.log, webs.txt, snapshot.txt, timeline.txt, console.txt, network.txt, screen.png, trace.txt in /root/dopame-apps/fixes/tiddlywiki-file-input/.acde/test-results/20261209T080518.243Z-run/tests-browse/the-normal-import-button-opens-the-file-picker-and-imports-a-PNG
+ result: {
+  ok: false,
+  text: "covered by another element: <button \"Browse\"> (604)",
+},
+
+      at /root/dopame-apps/fixes/tiddlywiki-file-input/tests/browse.e2e.ts:12:74
+(fail) the normal import button opens the file picker and imports a PNG [9511.29ms]
+
+ 0 pass
+ 1 fail
+Ran 1 test across 1 file. [9.58s]
+acdev test: 1 test in 1 file: 0 passed, 1 failed; failed: tests/browse.e2e.ts
+  what the failing tests left: /root/dopame-apps/fixes/tiddlywiki-file-input/.acde/test-results/20261209T080518.243Z-run

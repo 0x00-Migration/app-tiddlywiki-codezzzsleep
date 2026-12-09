@@ -1,5 +1,13 @@
 # 验证记录
 
+## 可见导入按钮兼容修复（2026-12-09，CES.7）
+
+上游将透明文件输入覆盖在 Tools 的 **import** 按钮上，原生具名点击返回 `covered by another element: <button "Browse">`，真实总管旧任务也未能打开选图器。适配层隐藏这层覆盖，让可见按钮点击原有文件输入；保留其类型限制、多选、change 事件及上游导入流程。
+
+同一开发回归修复前失败，修复后通过，验证从可见按钮选择 PNG、正常 Import、256×160 解码、同步完成及服务端字节相等。当前四项 headless E2E 全过，独立桌面多窗口 E2E 通过，配置检查与构建通过。参见 [基线日志](evidence/file-input-before-ces7.log)、[修复日志](evidence/file-input-after-ces7.log)和[证据摘要](evidence/file-input-ces7.json)。
+
+公开 12/05 镜像的 CES.7 CLI/SDK、TCG 环境中，真实 TokenRhythm/DeepSeek 总管已从可见 import 打开原生选图器，通过上游 Import 导入一张 PNG；磁盘图片与选择的原文件 SHA-256 相同，两轮正文及隔离的27个原文件均保留。首次导入任务未完成标签保存；随后独立续验以8次工具调用、9次DeepSeek响应完成标签保存。模型不支持图像输入；[独立窗口截图](evidence/file-input-native-ces7.png)及只读检查确认图片正常显示、180×180解码完成、同步无待写入。原失败与后续补验分别保留。随后真实界面将 Palette 从 Vanilla 改为 Blue，全窗口关闭并重开后，两轮正文、图片标签与 Blue 均读回；实际45次工具调用、46次DeepSeek响应。冷启动期间首次打开未及时出现窗口，第二次 open_app 返回 already running，另有两次工具错误；不判一次冷启动或稳定性通过。未执行真实拖拽；完整界面和正式稳定性验收仍未通过。
+
 2026-12-05（北京时间）。本机使用 acdev 1.2.3 和 Bun 1.4.5，完整系统使用发布镜像派生的 Dopame 开发虚拟机。虚拟机采用 QEMU TCG 软件模拟，本轮实际后端使用系统内置 Bun 1.4.4；此记录是本地实测，正式验收由主办方另行执行。
 
 ## 本轮存储补测
