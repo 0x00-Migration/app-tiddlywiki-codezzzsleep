@@ -29,6 +29,8 @@
 
 ## 尚未通过或未知
 
+- 2026-12-09 新补查的历史原生风险：12-08 14:23:05 UTC 的 acdes SIGSEGV core 启动参数指向 TiddlyWiki，根因未定、当时源码未由该元数据绑定。后续本轮无新持久 core 和成功导入/重开都不证明修复；[风险记录](../tests/NATIVE-CRASH-RISK-20261209.json)单独保存，不把该历史转储冒称为当前 main 的新复现。Memos/桌面的旧 acdes SIG 提供公共运行时线索，尚未判定同根因。
+
 - 保留 reload 五秒超时、缺少桌面开窗服务和原生图片脚本定位中断的失败及后续恢复证据。TCG 关闭应用后调用曾在运行时十秒注册截止返回 `no_handler`，页面就绪后同一查询成功。
 - 真实总管已通过自然语言选择并调用 save_tiddler、search_tiddlers、import_image，覆盖三条不同核心，返回与磁盘/数据库逐项匹配；见 [CURRENT-ACCEPTANCE-20261208.json](../tests/CURRENT-ACCEPTANCE-20261208.json)。完整自主界面核心验收仍未完成；当前只使用已配置的 DeepSeek；完整自主界面任务仍待补齐。
 - 公开 12/05 镜像与官方 12/04 冻结环境等价关系未知；TCG 启动等待不能直接判为源码 Bug，也不能声称目标机冷唤起稳定通过。
