@@ -97,6 +97,12 @@ acdev build
 
 [逐项证据与环境](tests/CURRENT-ACCEPTANCE-20261208.json)；[验收清单](docs/CONTEST-CHECKLIST.md)。正常图片选择需要用户参与；上述本地结果不代替正式环境与官方评分。
 
+## 已知原生崩溃与稳定性边界
+
+2026-12-09 补查持久转储发现：2026-12-08 14:23:05 UTC 的 `acdes` 原生 SIGSEGV，core 启动参数明确指向 TiddlyWiki。其根因仍未确定；core 元数据未绑定当时应用源码提交，不能把它说成当前 main 已复现，也不能用后续导入或重开成功证明已经修复。参见 [独立风险记录](tests/NATIVE-CRASH-RISK-20261209.json)。
+
+Memos 和桌面另有历史 acdes SIGSEGV，这是共享原生运行时的调查线索，尚未证明同一根因。2026-12-09 本轮结束后的持久 core 中没有发现本轮新增 acdes 转储；测试机此前系统日志不持久，不能据此断言所有窗口异常都没有进程崩溃。原 core 与完整内存保持私有。该问题继续影响优秀稳定性判断，完整总管拖拽和目标环境冷启动也仍待验。
+
 ## 当前总管模型配置
 
 当前总管开发验收只使用 DeepSeek（TokenRhythm，`deepseek-v4.1-flash-1017`）。旧模型服务和桥接入口已删除。旧提供者的原始验收文件移出参赛代码并私有保存；本文与验收清单仅展示中性历史说明，不将旧结果改称为 DeepSeek 新测试。[当前记录](tests/CURRENT-ACCEPTANCE-20261208.json)。
