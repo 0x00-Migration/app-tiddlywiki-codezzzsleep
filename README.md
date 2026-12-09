@@ -12,9 +12,12 @@ TiddlyWiki 的服务器版可以编辑、搜索和同步个人知识库。Dopame
 
 把解包后的构建目录放进 Dopame OS 的 `~/.local/share/acde/packages/tiddlywiki/`，确保 `package.json`、`web/` 和 `backend/` 直接位于该目录下。如果系统设置了 `XDG_DATA_HOME`，安装到其中的 `acde/packages/tiddlywiki/`。从应用列表打开 **TiddlyWiki**，首次启动会初始化本地知识库。
 
-用 当前主线的 acdev/SDK 1.2.3-ces.7 和 Bun 1.4.5 构建。
+使用本仓库固定的 acdev/SDK 1.2.3-ces.7 和 Bun 1.4.5 构建。
 
 ```sh
+curl -fsSL https://dl.0x00.community/ces/acdev/ces-7/install.sh | sh -s -- --version 1.2.3-ces.7 --no-modify-path
+export PATH="$HOME/.acdev/bin:$PATH"
+acdev --version
 bun install --frozen-lockfile
 acdev check --platform linux
 acdev build
@@ -79,7 +82,7 @@ acdev build
 创建、编辑、保存、删除和搜索沿用上游的按钮名称、输入框和 `aria-label`；新增的 **New window** 是标准按钮。总管可以通过这些界面元素操作本地知识库。
 标题和侧栏搜索输入原先没有可读名字，适配层补上 **Tiddler title** 与 **Search tiddlers**，使其可按角色和名字识别；正文沿用 **Type the text for this tiddler**。
 
-当前 GitHub CI 固定 acdev/SDK 1.2.3-ces.7 和 Bun 1.4.5，执行冻结依赖安装、配置检查、headless 开发 E2E、构建及产物上传。安装包排除测试诊断，失败时另存 E2E 诊断。另运行带测试桌面的多窗口 E2E。开发 E2E 与真实总管、完整 OS 两轮和重开分别记录，托管测试不替代后两项。官网当前安装入口已更新到 CES.8，本次主线和证据仍明确绑定 CES.7。
+当前 GitHub CI 固定 acdev/SDK 1.2.3-ces.7 和 Bun 1.4.5，执行冻结依赖安装、配置检查、headless 开发 E2E、构建及产物上传。安装包排除测试诊断，失败时另存 E2E 诊断。另运行带测试桌面的多窗口 E2E。开发 E2E 与真实总管、完整 OS 两轮和重开分别记录，托管测试不替代后两项。2026-12-09 核对的官网默认安装器为 CES.10；本仓库构建使用上面的 CES.7 专用入口和固定版本。历史验证保留各自原环境。
 
 本轮候选包已在公开开发镜像派生的完整系统复验具名控件编辑、同一条目两轮保存、第二窗口正文搜索读回、标签和删除确认，并验证全部窗口退出后正文与既有轮询设置保留。真实文件管理器拖入图片、独立图片与元数据落盘、重开解码，以及图片动作的原生选图与持久内容核对也有对应证据。公开镜像复验不等于系统总管独立自然语言验收，也未获主办方冻结环境等价或官方评分确认。
 
