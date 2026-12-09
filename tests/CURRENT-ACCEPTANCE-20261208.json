@@ -19,7 +19,10 @@
   },
   "ci": {
     "tool": "1.2.3-ces.7",
-    "automatic_e2e": false
+    "automatic_e2e": true,
+    "bun": "1.4.5",
+    "e2e_results": "See the GitHub run for the matching commit",
+    "desktop_multi_window": true
   },
   "official_grade_score_ranking": "unknown",
   "current_provider": "tokenrhythm",

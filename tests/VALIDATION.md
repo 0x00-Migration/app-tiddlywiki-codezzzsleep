@@ -91,3 +91,7 @@ The runtime source SHA, exact actual model calls and outputs, persistence eviden
 ## Current model service cleanup (2026-12-08)
 
 Current real Chief tests use TokenRhythm / deepseek-v4.1-flash-1017. The retired service and local transport have been removed. Original provider-specific records are retained privately; historical descriptions here use neutral names and are not relabelled as current-model tests.
+
+## Automated developer E2E in CES.7 CI (2026-12-09)
+
+The workflow now pins Bun1.4.5 and runs the existing headless developer E2E before rebuilding the package. Failure diagnostics are uploaded separately and excluded from the installable artifact. TiddlyWiki additionally runs its desktop multi-window scenario. Each result is bound to the GitHub run for its exact commit. This does not substitute for real Chief operations or complete-OS persistence/stability checks.

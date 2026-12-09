@@ -1,12 +1,12 @@
 # tiddlywiki：Star Hunter 验收清单
 
-更新：2026-12-08，北京时间。文档加入前的主线基准为 `ed0050f5e924469f2fd8f09c654d15fe689b1bb5`。后续文档提交不改变运行实现；最终包必须再绑定准确 main SHA。
+更新：2026-12-08，北京时间。本次文档更新前的主线基准为 `2c6773e7a15d2c04216ca0998e2df2d08210fdee`。后续文档提交不改变运行实现；最终包必须再绑定准确 main SHA。
 
 ## 完整资料与来源
 
 用户要求将[完整参赛指南](Star-Hunter-Participation-Guide-2026-12-07.md)落实到仓库，供后续 Agent 读取。此文件逐字保存 2026-12-07 原文，SHA-256：`ceffee92af9d02ecda0abd3b7380f6b9ad8137c0cd9318d349b5bffb9829df6d`。其中“当前状态”和建议日程属于历史快照；不要将旧的待办或条件分数覆盖本清单。
 
-官方当前来源：[选手指南](https://0x00.community/zh-CN/events/star-hunter/guide/)、[项目清单](https://0x00.community/zh-CN/events/star-hunter/projects/)、[赛事主页](https://0x00.community/zh-CN/events/star-hunter/)。截至本轮，指南指定 `acdev/SDK 1.2.3-ces.2`，提交只认 `main`，作品截止北京时间 2026-12-10 23:59:59；新一轮必须重新核对。
+官方当前来源：[选手指南](https://0x00.community/zh-CN/events/star-hunter/guide/)、[项目清单](https://0x00.community/zh-CN/events/star-hunter/projects/)、[赛事主页](https://0x00.community/zh-CN/events/star-hunter/)。2026-12-08 重新读取的官网指南安装入口为 CES.8；三个主办方适配 main/CI 当前仍为 `acdev/SDK 1.2.3-ces.7`，本轮结果明确记录 CES.7。开发工具版本、公开镜像原生运行时和正式冻结环境分别核对。提交只认 `main`，作品截止北京时间 2026-12-10 23:59:59。
 
 ## 按实际使用顺序验收
 
@@ -23,7 +23,7 @@
 - 已通过：开发三组 E2E 及带桌面服务的 35 断言多窗口回归通过。含可访问名称修复的公开镜像候选通过同条目两轮、跨窗正文搜索/同步、标签、全退设置/正文保留、删除读回、真实 GTK 导图、真实文件管理器拖图、独立图片/.meta 落盘与重开解码。
 - 可复核记录：[tests/VALIDATION.md](../tests/VALIDATION.md)。保留其环境、候选 SHA、标记和限制，不重复宣称旧版结果为新版。
 - 三应用均已从固定源码进行冻结依赖安装和干净 check/build；公开镜像候选与发布代码的运行文件已比对。文档更新后最终 main 与包的绑定在最终重建记录中刷新。
-- 托管 CI 仍用原有 `acdev 1.2.3` check/build；本地 CES2 / E2E 独立通过。GitHub 因当前 OAuth 缺少 `workflow` scope 拒绝 CES2 / E2E 工作流更新；该补丁独立保存，没有用托管基线成功冒充 CES2 / E2E。
+- 托管 CI 固定 CES.7/Bun1.4.5，自动运行开发 E2E 后重新构建并上传安装包，失败诊断单独保存。包括独立测试桌面中的多窗口 E2E。真实总管和完整 OS 的验证范围仍需独立核对；旧 check/build-only 记录保留其原环境。
 
 ## 尚未通过或未知
 
@@ -51,7 +51,7 @@ acdev test tests/actions.e2e.ts
 TIDDLYWIKI_MULTI_WINDOW=1 acdev test tests/tiddlywiki.e2e.ts --desktop tests/desktop
 ```
 
-## 2026-12-08 真实总管验收更新
+## 2026-12-08 早期真实总管验收（CES.2）
 
 真实总管已通过自然语言选择并调用 save_tiddler、search_tiddlers、import_image，覆盖三条不同核心，返回与磁盘/数据库逐项匹配；见 [CURRENT-ACCEPTANCE-20261208.json](../tests/CURRENT-ACCEPTANCE-20261208.json)。完整自主界面核心验收仍未完成；当前只使用已配置的 DeepSeek；完整自主界面任务仍待补齐。
 
