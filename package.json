@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "acdev dev",
     "build": "acdev build",
-    "check": "acdev check"
+    "check": "acdev check",
+    "test:picker": "node --test tests/picker-cancellation.test.mjs"
   },
   "devDependencies": {
     "@acde/api": "file:./.acde-sdk",
