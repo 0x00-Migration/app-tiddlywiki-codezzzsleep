@@ -1,13 +1,18 @@
+// The action can be cancelled before the native picker sends its response.
+// Its dialog disappearing must not allow a second native picker to open.
+let nativeImagePickerPending = false;
+
 export async function importImage(args, call, api) {
   const fail = (code, message) => Object.assign(new Error(message), { code });
   const tags = args.tags ?? [];
   if (!Array.isArray(tags) || tags.length > 20 || tags.some(t => typeof t !== 'string' || !t.trim() || t.length > 80)) {
     throw fail('bad_args', 'Supply at most 20 tags of 1 to 80 characters.');
   }
-  if (document.getElementById('dopame-wiki-image-picker')) throw fail('picker_busy', 'Finish the open image picker first.');
+  if (nativeImagePickerPending || document.getElementById('dopame-wiki-image-picker')) throw fail('picker_busy', 'Close the previous image picker before trying again.');
   if (call.signal.aborted) throw fail('cancelled', 'Image import was cancelled.');
   call.progress(0, 'Choose a PNG or JPEG in the TiddlyWiki window.');
   const file = await new Promise((resolve, reject) => {
+    let settled = false;
     const dialog = document.createElement('dialog');
     dialog.id = 'dopame-wiki-image-picker';
     dialog.setAttribute('aria-label', 'Import an image');
@@ -15,21 +20,25 @@ export async function importImage(args, call, api) {
     const heading = document.createElement('h2'); heading.textContent = 'Import an image';
     const choose = document.createElement('button'); choose.textContent = 'Choose image'; choose.type = 'button';
     const cancel = document.createElement('button'); cancel.textContent = 'Cancel'; cancel.type = 'button';
-    const clean = () => { call.signal.removeEventListener('abort', cancelled); dialog.remove(); };
+    const clean = () => { settled = true; call.signal.removeEventListener('abort', cancelled); dialog.remove(); };
     const cancelled = () => { clean(); resolve(null); };
     cancel.addEventListener('click', cancelled, { once: true });
     dialog.addEventListener('cancel', event => { event.preventDefault(); cancelled(); }, { once: true });
     call.signal.addEventListener('abort', cancelled, { once: true });
     choose.addEventListener('click', async () => {
       choose.disabled = true;
+      nativeImagePickerPending = true;
       try {
         const [handle] = await window.showOpenFilePicker({ types: [{ description: 'PNG or JPEG', accept: { 'image/png': ['.png'], 'image/jpeg': ['.jpg', '.jpeg'] } }], excludeAcceptAllOption: true });
+        if (settled || call.signal.aborted) return;
         const chosen = handle ? await handle.getFile() : null;
         clean(); resolve(chosen);
       } catch (error) {
         clean();
         if (error.name === 'AbortError') resolve(null);
         else reject(fail('picker_failed', 'The selected image could not be read.'));
+      } finally {
+        nativeImagePickerPending = false;
       }
     }, { once: true });
     dialog.append(heading, choose, cancel); document.body.append(dialog); dialog.showModal();

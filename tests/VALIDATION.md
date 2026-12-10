@@ -1,5 +1,13 @@
 # 验证记录
 
+## 2026-12-10：取消选图竞争修复候选
+
+基线 main：`cc6bc56663bd50f3af8309bfffc19a065b35f02e`。动作中止或页面 Cancel 会先移除页面对话框，但原生 `showOpenFilePicker()` 可能尚未返回，旧实现因此允许第二个图片动作进入，迟到结果仍会调用 `getFile()`。本候选在原生请求结束前保留独占状态，取消后忽略迟到选择。
+
+`node --test tests/picker-cancellation.test.mjs` 在最小 DOM 和延迟选图响应中运行实际实现：原基线 2 通过、2 失败；候选 4 通过、0 失败。覆盖 AbortSignal、页面 Cancel、选择前取消、原生取消/失败、重试，以及取消后不再读取文件、不调用写接口。该结果属于模拟边界回归，不代表真实 GTK、Chief 或原生崩溃验收。
+
+Bun 1.4.5、acdev/SDK 1.2.3-ces.7 下，冻结依赖安装、Linux 配置检查与干净构建通过。开发运行时的 TiddlyWiki E2E 通过（1 项、32 个断言），覆盖条目和图片的保存、同步、搜索和删除。完整 OS 重开、自主总管验收及历史 `acdes` SIGSEGV 根因另行验证。
+
 ## 历史原生转储补查（2026-12-09）
 
 在原公开镜像派生测试盘的持久 core 中，12-08 14:23:05 UTC 的 acdes SIGSEGV，其 ELF NT_PRPSINFO 启动参数指向 TiddlyWiki，SIG=11。解析先用已知 Memos core 的故障线程与RIP校准；不能将其他线程的同一信号字段误作故障线程。该历史转储未由其元数据绑定应用源码SHA，根因仍未知，不声称当前 main 新复现或已修复。[风险记录](NATIVE-CRASH-RISK-20261209.json)。
